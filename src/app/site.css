@@ -24,10 +24,10 @@
 .announcement-item p { margin: 0; color: #aaa4a5; font-size: 10px; line-height: 1.65; }
 .home-hero .hero-actions { margin-top: 20px; }
 
-.phone-stage { width: min(100%, 400px); position: relative; justify-self: end; padding: 8px 0 26px; }
+.phone-stage { width: min(100%, 340px); position: relative; justify-self: end; padding: 8px 0 26px; }
 .phone-glow { position: absolute; inset: 12% -12% 9%; z-index: 0; background: radial-gradient(ellipse, rgba(201, 22, 43, .2), transparent 68%); pointer-events: none; }
-.iphone { width: 100%; max-width: 370px; position: relative; z-index: 1; margin: 0 auto; padding: 9px; border: 1px solid #6b6768; border-radius: 52px; background: linear-gradient(135deg, #555152, #161415 30%, #484445 70%, #151314); box-shadow: 0 28px 80px rgba(0,0,0,.62), inset 0 0 0 2px #090808; transform: rotate(2.5deg); }
-.iphone-screen { height: 680px; position: relative; overflow-x: hidden; overflow-y: auto; border-radius: 43px; color: #171515; background: #faf9f8; scrollbar-width: none; }
+.iphone { width: 100%; max-width: 300px; position: relative; z-index: 1; margin: 0 auto; padding: 8px; border: 1px solid #6b6768; border-radius: 48px; background: linear-gradient(135deg, #555152, #161415 30%, #484445 70%, #151314); box-shadow: 0 28px 80px rgba(0,0,0,.62), inset 0 0 0 2px #090808; transform: rotate(2.5deg); }
+.iphone-screen { height: 620px; position: relative; overflow-x: hidden; overflow-y: auto; border-radius: 40px; color: #171515; background: #faf9f8; scrollbar-width: none; }
 .iphone-screen::-webkit-scrollbar { display: none; }
 .dynamic-island { width: 96px; height: 26px; position: absolute; z-index: 3; top: 9px; left: 50%; transform: translateX(-50%); border-radius: 22px; background: #050505; }
 .phone-status-bar { height: 40px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font: 9px var(--font); font-weight: 800; }
@@ -170,9 +170,9 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
 .admin-signin-page { align-content: center; gap: 22px; }
 
 @media (max-width: 800px) {
-  .home-hero-main { grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 4%; }
-  .phone-stage { width: min(100%, 350px); }
-  .iphone-screen { height: 620px; }
+  .home-hero-main { grid-template-columns: minmax(0, 1fr) minmax(250px, .78fr); gap: 4%; }
+  .phone-stage { width: min(100%, 320px); }
+  .iphone-screen { height: 580px; }
   .department-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .admin-layout { grid-template-columns: 195px minmax(0, 1fr); }
   .admin-sidebar { padding-left: 20px; }
@@ -191,8 +191,8 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
   .announcement-item h3 { font-size: 11px; }
   .announcement-item p { font-size: 9px; }
   .home-hero .hero-actions { flex-wrap: wrap; }
-  .phone-stage { width: min(100%, 320px); justify-self: center; }
-  .iphone-screen { height: 580px; }
+  .phone-stage { width: min(100%, 290px); justify-self: center; }
+  .iphone-screen { height: 540px; }
   .hero-venue-fact { display: none; }
   .applications-heading { display: block; }
   .application-date { max-width: none; margin: 20px 0 0; }
