@@ -26,15 +26,19 @@ function InstagramPhone({ profileUrl }: { profileUrl: string }) {
             <div className="phone-status-bar">
               <span>9:41</span><span aria-hidden="true">● ▮ ▰</span>
             </div>
-            <div className="instagram-topbar">
-              <span className="instagram-wordmark">Instagram</span>
+            <div className="instagram-profile-header">
+              <span className="instagram-avatar" aria-hidden="true">M</span>
+              <div className="instagram-profile-copy">
+                <strong>medianext.zirve</strong>
+                <small>MediaNext Zirvesi · Bağcılar</small>
+              </div>
               <a
                 className="instagram-profile-link"
                 href={profileUrl}
                 target="_blank"
                 rel="noreferrer"
               >
-                Profili aç ↗
+                Profil ↗
               </a>
             </div>
             <div className="instagram-posts">
