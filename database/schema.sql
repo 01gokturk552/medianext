@@ -36,10 +36,33 @@ CREATE TABLE IF NOT EXISTS applications (
   school_or_workplace text NOT NULL,
   interest_area text NOT NULL,
   motivation text NOT NULL,
+  department text CONSTRAINT applications_department_check
+    CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'IT', 'FINANS', 'IK')),
+  department_answers jsonb NOT NULL DEFAULT '{}'::jsonb,
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'reviewing', 'accepted', 'rejected')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE applications
+  ADD COLUMN IF NOT EXISTS department text;
+
+ALTER TABLE applications
+  ADD COLUMN IF NOT EXISTS department_answers jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'applications_department_check'
+      AND conrelid = 'applications'::regclass
+  ) THEN
+    ALTER TABLE applications
+      ADD CONSTRAINT applications_department_check
+      CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'IT', 'FINANS', 'IK'));
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS people (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

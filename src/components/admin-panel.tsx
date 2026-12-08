@@ -4,7 +4,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { SignOutButton } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
-import { defaultSiteSettings, type SiteSettings } from "@/lib/content-types";
+import {
+  applicationDepartments,
+  applicationDepartmentIds,
+  defaultSiteSettings,
+  isApplicationDepartment,
+  type ApplicationDepartmentId,
+  type SiteSettings,
+} from "@/lib/content-types";
 
 type AnnouncementRecord = {
   id: string;
@@ -19,6 +26,8 @@ type ApplicationRecord = {
   fullName: string;
   email: string;
   schoolOrWorkplace: string;
+  department: ApplicationDepartmentId | null;
+  departmentAnswers: Record<string, string>;
   interestArea: string;
   motivation: string;
   status: "pending" | "reviewing" | "accepted" | "rejected";
@@ -102,6 +111,9 @@ export default function AdminPanel({ email }: { email: string }) {
     total: 0,
     items: [],
   });
+  const [applicationDepartmentFilter, setApplicationDepartmentFilter] = useState<
+    ApplicationDepartmentId | "all"
+  >("all");
   const [team, setTeam] = useState<PersonRecord[]>([]);
   const [speakers, setSpeakers] = useState<PersonRecord[]>([]);
   const [sponsors, setSponsors] = useState<SponsorRecord[]>([]);
@@ -300,6 +312,11 @@ export default function AdminPanel({ email }: { email: string }) {
 
   const records = activeSection === "team" ? team : speakers;
   const recordSection = activeSection === "team" ? "team" : "speaker";
+  const filteredApplications = applications.items.filter(
+    (application) =>
+      applicationDepartmentFilter === "all" ||
+      application.department === applicationDepartmentFilter,
+  );
 
   return (
     <main className="admin-shell">
@@ -426,14 +443,69 @@ export default function AdminPanel({ email }: { email: string }) {
                 <small>Sayaç her yeni başvuruda otomatik artar.</small>
               </div>
               <div className="admin-record-list">
-                <h3>Başvurular</h3>
-                {applications.items.length === 0 && <p>Henüz ekip başvurusu yok.</p>}
-                {applications.items.map((item) => (
+                <div className="application-list-heading">
+                  <h3>Başvurular ({filteredApplications.length})</h3>
+                  <label>
+                    Departmana göre filtrele
+                    <select
+                      value={applicationDepartmentFilter}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setApplicationDepartmentFilter(
+                          value === "all"
+                            ? "all"
+                            : isApplicationDepartment(value)
+                              ? value
+                              : "all",
+                        );
+                      }}
+                    >
+                      <option value="all">Tüm departmanlar</option>
+                      {applicationDepartmentIds.map((departmentId) => (
+                        <option key={departmentId} value={departmentId}>
+                          {departmentId} · {applicationDepartments[departmentId].name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                {filteredApplications.length === 0 && (
+                  <p>
+                    {applications.items.length === 0
+                      ? "Henüz ekip başvurusu yok."
+                      : "Bu departmanda başvuru bulunmuyor."}
+                  </p>
+                )}
+                {filteredApplications.map((item) => {
+                  const department = item.department
+                    ? applicationDepartments[item.department]
+                    : null;
+
+                  return (
                   <article className="admin-record application-record" key={item.id}>
-                    <div>
+                    <div className="application-record-main">
                       <h4>{item.fullName}</h4>
-                      <p><a href={`mailto:${item.email}`}>{item.email}</a> · {item.schoolOrWorkplace} · {item.interestArea}</p>
-                      <p>{item.motivation}</p>
+                      <p className="application-department-label">
+                        {department
+                          ? `${item.department} · ${department.name}`
+                          : `Önceki form · ${item.interestArea}`}
+                      </p>
+                      <p><a href={`mailto:${item.email}`}>{item.email}</a> · {item.schoolOrWorkplace}</p>
+                      <p><strong>Motivasyon:</strong> {item.motivation}</p>
+                      {department && (
+                        <dl className="application-department-answers">
+                          {department.fields.map((field) => {
+                            const answer = item.departmentAnswers[field.key];
+                            if (!answer) return null;
+                            return (
+                              <div key={field.key}>
+                                <dt>{field.label}</dt>
+                                <dd>{answer}</dd>
+                              </div>
+                            );
+                          })}
+                        </dl>
+                      )}
                       <small>{new Date(item.createdAt).toLocaleString("tr-TR")}</small>
                     </div>
                     <label className="application-status">
@@ -446,7 +518,8 @@ export default function AdminPanel({ email }: { email: string }) {
                       </select>
                     </label>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

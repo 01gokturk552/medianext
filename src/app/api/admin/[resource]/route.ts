@@ -7,6 +7,10 @@ import {
   settingsInputSchema,
   sponsorInputSchema,
 } from "@/lib/site-data";
+import {
+  isApplicationDepartment,
+  type ApplicationDepartmentId,
+} from "@/lib/content-types";
 
 type RouteContext = { params: Promise<{ resource: string }> };
 const allowedResources = new Set([
@@ -24,6 +28,29 @@ function isoDate(value: unknown) {
     throw new Error("Database returned an invalid timestamp.");
   }
   return date.toISOString();
+}
+
+function applicationDepartment(value: unknown): ApplicationDepartmentId | null {
+  if (value === null) return null;
+  if (!isApplicationDepartment(value)) {
+    throw new Error("Database returned an invalid application department.");
+  }
+  return value;
+}
+
+function departmentAnswers(value: unknown): Record<string, string> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("Database returned invalid application answers.");
+  }
+
+  const answers: Record<string, string> = {};
+  for (const [key, answer] of Object.entries(value)) {
+    if (typeof answer !== "string") {
+      throw new Error("Database returned a non-string application answer.");
+    }
+    answers[key] = answer;
+  }
+  return answers;
 }
 
 export async function GET(request: Request, context: RouteContext) {
@@ -66,7 +93,7 @@ export async function GET(request: Request, context: RouteContext) {
 
     if (resource === "applications") {
       const [rows, countRows] = await Promise.all([
-        sql`SELECT id, full_name, email, school_or_workplace, interest_area, motivation, status, created_at FROM applications ORDER BY created_at DESC`,
+        sql`SELECT id, full_name, email, school_or_workplace, interest_area, motivation, department, department_answers, status, created_at FROM applications ORDER BY created_at DESC`,
         sql`SELECT count(*)::int AS total FROM applications`,
       ]);
       return Response.json({
@@ -76,6 +103,8 @@ export async function GET(request: Request, context: RouteContext) {
           fullName: String(row.full_name),
           email: String(row.email),
           schoolOrWorkplace: String(row.school_or_workplace),
+          department: applicationDepartment(row.department),
+          departmentAnswers: departmentAnswers(row.department_answers),
           interestArea: String(row.interest_area),
           motivation: String(row.motivation),
           status: String(row.status),

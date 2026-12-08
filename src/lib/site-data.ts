@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { getSql } from "@/lib/db";
+import {
+  applicationDepartmentIds,
+  applicationDepartments,
+} from "@/lib/content-types";
 import type { PublicSiteData, SiteSettings } from "@/lib/content-types";
 
 const httpsUrl = z.string().url().max(500).refine(
@@ -49,15 +53,80 @@ export const sponsorInputSchema = z.object({
   visible: z.boolean(),
 });
 
-export const applicationInputSchema = z.object({
+const baseApplicationInputSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(254),
   schoolOrWorkplace: z.string().trim().min(2).max(160),
-  interestArea: z.string().trim().min(2).max(100),
+  department: z.enum(applicationDepartmentIds),
+  departmentAnswers: z.record(z.string(), z.string().trim().max(2000)),
   motivation: z.string().trim().min(20).max(2000),
   privacyAccepted: z.literal(true),
   website: z.string().max(0).optional(),
 });
+
+export const applicationInputSchema = baseApplicationInputSchema.superRefine(
+  (application, context) => {
+    const department = applicationDepartments[application.department];
+    const allowedKeys = new Set(department.fields.map((field) => field.key));
+
+    for (const field of department.fields) {
+      const answer = application.departmentAnswers[field.key] ?? "";
+      if (field.required && answer.length === 0) {
+        context.addIssue({
+          code: "custom",
+          path: ["departmentAnswers", field.key],
+          message: "Bu alan zorunludur.",
+        });
+      } else if (answer.length < (field.minLength ?? 0)) {
+        context.addIssue({
+          code: "custom",
+          path: ["departmentAnswers", field.key],
+          message: `En az ${field.minLength} karakter girin.`,
+        });
+      }
+
+      if (answer.length > field.maxLength) {
+        context.addIssue({
+          code: "custom",
+          path: ["departmentAnswers", field.key],
+          message: `En fazla ${field.maxLength} karakter girin.`,
+        });
+      }
+
+      if (field.type === "select" && answer && !field.options?.includes(answer)) {
+        context.addIssue({
+          code: "custom",
+          path: ["departmentAnswers", field.key],
+          message: "Geçerli bir seçenek belirleyin.",
+        });
+      }
+
+      if (field.type === "url" && answer) {
+        try {
+          if (new URL(answer).protocol !== "https:") {
+            throw new Error("URL must use HTTPS.");
+          }
+        } catch {
+          context.addIssue({
+            code: "custom",
+            path: ["departmentAnswers", field.key],
+            message: "HTTPS ile başlayan geçerli bir bağlantı girin.",
+          });
+        }
+      }
+    }
+
+    for (const key of Object.keys(application.departmentAnswers)) {
+      if (!allowedKeys.has(key)) {
+        context.addIssue({
+          code: "custom",
+          path: ["departmentAnswers", key],
+          message: "Bu departman için geçersiz bir alan gönderildi.",
+        });
+      }
+    }
+  },
+);
 
 function toIsoDate(value: unknown) {
   if (!value) return "";

@@ -6,10 +6,12 @@ MediaNext Zirvesi website built with Next.js, with an admin panel for event cont
 
 1. Install dependencies with `npm install`.
 2. Copy `.env.example` to `.env.local` and fill in the required values.
-3. Apply `database/schema.sql` to the Neon database.
+3. Apply `database/schema.sql` to the Neon database. For an existing installation, run `database/migrations/2026-12-08-application-departments.sql`.
 4. Run `npm run dev` and open `http://localhost:3000`.
 
 The admin panel is available at `/admin`. It requires Clerk credentials and an email in `ADMIN_EMAILS`.
+
+The team application form supports PR, Saha Operasyonları, IT, Finans, and İnsan Kaynakları. Each department has its own required questions; submissions and their answers are visible and filterable in the admin panel.
 
 ## Required environment variables
 

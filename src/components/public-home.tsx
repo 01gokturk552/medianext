@@ -2,13 +2,20 @@
 
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
-import { initialPublicSiteData, type PublicSiteData } from "@/lib/content-types";
+import {
+  applicationDepartments,
+  applicationDepartmentIds,
+  initialPublicSiteData,
+  type ApplicationDepartmentId,
+  type PublicSiteData,
+} from "@/lib/content-types";
 
 type ApplicationForm = {
   fullName: string;
   email: string;
   schoolOrWorkplace: string;
-  interestArea: string;
+  department: ApplicationDepartmentId;
+  departmentAnswers: Record<string, string>;
   motivation: string;
   privacyAccepted: boolean;
   website: string;
@@ -18,7 +25,8 @@ const emptyApplication: ApplicationForm = {
   fullName: "",
   email: "",
   schoolOrWorkplace: "",
-  interestArea: "",
+  department: "PR",
+  departmentAnswers: {},
   motivation: "",
   privacyAccepted: false,
   website: "",
@@ -169,9 +177,37 @@ export default function PublicHome() {
     !siteError &&
     site.settings.applicationOpen &&
     Boolean(site.settings.applicationPolicyUrl);
+  const selectedDepartment = applicationDepartments[application.department];
 
-  function updateApplication(field: keyof ApplicationForm, value: string | boolean) {
+  function updateApplication(
+    field: "fullName" | "email" | "schoolOrWorkplace" | "motivation" | "website",
+    value: string,
+  ) {
     setApplication((current) => ({ ...current, [field]: value }));
+  }
+
+  function updatePrivacyAccepted(value: boolean) {
+    setApplication((current) => ({ ...current, privacyAccepted: value }));
+  }
+
+  function selectApplicationDepartment(department: ApplicationDepartmentId) {
+    setApplication((current) => ({
+      ...current,
+      department,
+      departmentAnswers: {},
+    }));
+    setApplicationError("");
+    setApplicationMessage("");
+  }
+
+  function updateDepartmentAnswer(field: string, value: string) {
+    setApplication((current) => ({
+      ...current,
+      departmentAnswers: {
+        ...current.departmentAnswers,
+        [field]: value,
+      },
+    }));
   }
 
   async function submitApplication(event: FormEvent<HTMLFormElement>) {
@@ -296,37 +332,84 @@ export default function PublicHome() {
         </section>
 
         <section className="applications section-wrap" id="basvuru" aria-labelledby="apply-title">
-          <div className="section-label"><span>02 / KATILIM</span><span>EKİP BAŞVURUSU</span></div>
+          <div className="section-label"><span>02 / KATILIM</span><span>DEPARTMANINI SEÇ</span></div>
           <div className="applications-heading">
             <h2 id="apply-title">Bu hikâyede<br />senin de <span>yerin var.</span></h2>
             <div className="application-date"><span>SON BAŞVURU TARİHİ</span><strong>{formatDeadline(site.settings.applicationDeadline)}</strong></div>
           </div>
           <div className="application-layout">
             <div className="application-intro">
-              <span className="application-number">EKİP / 01</span>
-              <h3>Ekibe katıl.</h3>
-              <p>Fikirleri hayata geçiren ekibin parçası ol. Zirveyi birlikte tasarlayalım.</p>
+              <span className="application-number">EKİP / 01 — 05</span>
+              <h3>Ekibin parçası ol.</h3>
+              <p>Sana en uygun departmanı seç. Her ekip için ayrı sorularla başvurunu tamamla.</p>
               <p className="application-private-note">Toplam başvuru sayacı yalnızca yönetim panelinde görüntülenir.</p>
             </div>
             <form className="team-application-form" onSubmit={submitApplication}>
+              <div className="department-picker form-wide" role="group" aria-label="Başvurmak istediğin departman">
+                {applicationDepartmentIds.map((departmentId) => {
+                  const department = applicationDepartments[departmentId];
+                  const selected = application.department === departmentId;
+
+                  return (
+                    <button
+                      className={selected ? "department-option is-selected" : "department-option"}
+                      type="button"
+                      key={departmentId}
+                      aria-pressed={selected}
+                      onClick={() => selectApplicationDepartment(departmentId)}
+                    >
+                      <span className="department-code">{departmentId}</span>
+                      <span className="department-option-copy">
+                        <strong>{department.name}</strong>
+                        <small>{department.description}</small>
+                      </span>
+                      <span className="department-arrow" aria-hidden="true">↗</span>
+                    </button>
+                  );
+                })}
+              </div>
               <label>Ad soyad<input autoComplete="name" required minLength={2} maxLength={120} value={application.fullName} onChange={(event) => updateApplication("fullName", event.target.value)} /></label>
               <label>E-posta<input type="email" autoComplete="email" required maxLength={254} value={application.email} onChange={(event) => updateApplication("email", event.target.value)} /></label>
-              <label>Okul / çalışma alanı<input required minLength={2} maxLength={160} value={application.schoolOrWorkplace} onChange={(event) => updateApplication("schoolOrWorkplace", event.target.value)} /></label>
-              <label>
-                Katılmak istediğin alan
-                <select required value={application.interestArea} onChange={(event) => updateApplication("interestArea", event.target.value)}>
-                  <option value="">Bir alan seç</option>
-                  <option value="Organizasyon">Organizasyon</option>
-                  <option value="İletişim ve sosyal medya">İletişim ve sosyal medya</option>
-                  <option value="Tasarım ve içerik">Tasarım ve içerik</option>
-                  <option value="Teknik ve sahne">Teknik ve sahne</option>
-                  <option value="Diğer">Diğer</option>
-                </select>
-              </label>
-              <label className="form-wide">Motivasyonun<textarea required minLength={20} maxLength={2000} rows={4} value={application.motivation} onChange={(event) => updateApplication("motivation", event.target.value)} /></label>
+              <label className="form-wide">Okul / çalışma alanı<input required minLength={2} maxLength={160} value={application.schoolOrWorkplace} onChange={(event) => updateApplication("schoolOrWorkplace", event.target.value)} /></label>
+              {selectedDepartment.fields.map((field) => (
+                <label className="form-wide" key={field.key}>
+                  {field.label}
+                  {field.type === "textarea" ? (
+                    <textarea
+                      required={field.required}
+                      minLength={field.minLength}
+                      maxLength={field.maxLength}
+                      rows={4}
+                      placeholder={field.placeholder}
+                      value={application.departmentAnswers[field.key] ?? ""}
+                      onChange={(event) => updateDepartmentAnswer(field.key, event.target.value)}
+                    />
+                  ) : field.type === "select" ? (
+                    <select
+                      required={field.required}
+                      value={application.departmentAnswers[field.key] ?? ""}
+                      onChange={(event) => updateDepartmentAnswer(field.key, event.target.value)}
+                    >
+                      <option value="">Bir seçenek seç</option>
+                      {field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
+                    </select>
+                  ) : (
+                    <input
+                      type={field.type}
+                      required={field.required}
+                      minLength={field.minLength}
+                      maxLength={field.maxLength}
+                      placeholder={field.placeholder}
+                      value={application.departmentAnswers[field.key] ?? ""}
+                      onChange={(event) => updateDepartmentAnswer(field.key, event.target.value)}
+                    />
+                  )}
+                </label>
+              ))}
+              <label className="form-wide">Bu departmana neden başvuruyorsun?<textarea required minLength={20} maxLength={2000} rows={4} value={application.motivation} onChange={(event) => updateApplication("motivation", event.target.value)} /></label>
               <label className="honeypot-field" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={application.website} onChange={(event) => updateApplication("website", event.target.value)} /></label>
               <label className="privacy-consent form-wide">
-                <input type="checkbox" required checked={application.privacyAccepted} onChange={(event) => updateApplication("privacyAccepted", event.target.checked)} disabled={!site.settings.applicationPolicyUrl} />
+                <input type="checkbox" required checked={application.privacyAccepted} onChange={(event) => updatePrivacyAccepted(event.target.checked)} disabled={!site.settings.applicationPolicyUrl} />
                 <span>Başvurumun değerlendirilmesi için bilgilerimin işlenmesini kabul ediyorum.{" "}
                   {site.settings.applicationPolicyUrl && <a href={site.settings.applicationPolicyUrl} target="_blank" rel="noreferrer">Aydınlatma metnini oku</a>}
                 </span>
@@ -337,7 +420,7 @@ export default function PublicHome() {
               {applicationMessage && <p className="form-message success form-wide" role="status">{applicationMessage}</p>}
               {applicationError && <p className="form-message error form-wide" role="alert">{applicationError}</p>}
               <button className="button button-dark form-wide" type="submit" disabled={!canSubmitApplication || submitting}>
-                {submitting ? "Gönderiliyor…" : "Ekip başvurusu gönder"} <span aria-hidden="true">↗</span>
+                {submitting ? "Gönderiliyor…" : `${application.department} departmanına başvur`} <span aria-hidden="true">↗</span>
               </button>
             </form>
           </div>

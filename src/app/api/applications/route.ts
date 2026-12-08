@@ -6,6 +6,7 @@ import { isSameOrigin } from "@/lib/admin-auth";
 export async function POST(request: Request) {
   const startedAt = performance.now();
   let outcome = "success";
+  let department = "unknown";
 
   try {
     if (!isSameOrigin(request)) {
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
     }
 
     const application = parsed.data;
+    department = application.department;
     if (application.website) {
       outcome = "spam_rejected";
       return Response.json({ error: "Başvuru doğrulanamadı." }, { status: 400 });
@@ -59,19 +61,20 @@ export async function POST(request: Request) {
       return Response.json({ error: "Ekip başvuru süresi sona erdi." }, { status: 409 });
     }
 
-    await sql`INSERT INTO applications (full_name, email, school_or_workplace, interest_area, motivation) VALUES (${application.fullName}, ${application.email}, ${application.schoolOrWorkplace}, ${application.interestArea}, ${application.motivation})`;
+    await sql`INSERT INTO applications (full_name, email, school_or_workplace, interest_area, motivation, department, department_answers) VALUES (${application.fullName}, ${application.email}, ${application.schoolOrWorkplace}, ${application.department}, ${application.motivation}, ${application.department}, ${JSON.stringify(application.departmentAnswers)}::jsonb)`;
     return Response.json({ message: "Başvurunuz alındı." }, { status: 201 });
   } catch (error) {
     outcome = "error";
-    console.error("Failed to save team application.", error);
+    console.error("Failed to save department application.", error);
     return Response.json({ error: "Başvuru kaydedilemedi. Lütfen daha sonra tekrar deneyin." }, { status: 500 });
   } finally {
-    metric("applications.submission_attempts", 1, { outcome });
+    metric("applications.submission_attempts", 1, { outcome, department });
     if (outcome === "success") {
-      metric("applications.submitted", 1, { outcome });
+      metric("applications.submitted", 1, { outcome, department });
     }
     metric("applications.duration_ms", performance.now() - startedAt, {
       outcome,
+      department,
     });
   }
 }
