@@ -1,0 +1,77 @@
+import { metric } from "@vercel/functions";
+import { getSql } from "@/lib/db";
+import { applicationInputSchema } from "@/lib/site-data";
+import { isSameOrigin } from "@/lib/admin-auth";
+
+export async function POST(request: Request) {
+  const startedAt = performance.now();
+  let outcome = "success";
+
+  try {
+    if (!isSameOrigin(request)) {
+      outcome = "origin_rejected";
+      return Response.json({ error: "İstek kaynağı doğrulanamadı." }, { status: 403 });
+    }
+
+    const body: unknown = await request.json().catch(() => null);
+    const parsed = applicationInputSchema.safeParse(body);
+    if (!parsed.success) {
+      outcome = "invalid";
+      return Response.json(
+        { error: "Lütfen form alanlarını ve onay kutusunu kontrol edin." },
+        { status: 400 },
+      );
+    }
+
+    const application = parsed.data;
+    if (application.website) {
+      outcome = "spam_rejected";
+      return Response.json({ error: "Başvuru doğrulanamadı." }, { status: 400 });
+    }
+
+    const sql = getSql();
+    const settingsRows = await sql`SELECT application_open, application_deadline, application_policy_url FROM event_settings WHERE id = 1`;
+    const settings = settingsRows[0];
+
+    if (!settings) {
+      outcome = "configuration_error";
+      return Response.json({ error: "Başvuru ayarları henüz yapılmamış." }, { status: 503 });
+    }
+
+    if (!settings.application_open) {
+      outcome = "closed";
+      return Response.json({ error: "Ekip başvuruları şu anda açık değil." }, { status: 409 });
+    }
+
+    if (!settings.application_policy_url) {
+      outcome = "configuration_error";
+      return Response.json(
+        { error: "Başvurular açılmadan önce aydınlatma metni yönetim paneline eklenmeli." },
+        { status: 503 },
+      );
+    }
+
+    if (
+      settings.application_deadline &&
+      new Date(String(settings.application_deadline)).getTime() <= Date.now()
+    ) {
+      outcome = "closed";
+      return Response.json({ error: "Ekip başvuru süresi sona erdi." }, { status: 409 });
+    }
+
+    await sql`INSERT INTO applications (full_name, email, school_or_workplace, interest_area, motivation) VALUES (${application.fullName}, ${application.email}, ${application.schoolOrWorkplace}, ${application.interestArea}, ${application.motivation})`;
+    return Response.json({ message: "Başvurunuz alındı." }, { status: 201 });
+  } catch (error) {
+    outcome = "error";
+    console.error("Failed to save team application.", error);
+    return Response.json({ error: "Başvuru kaydedilemedi. Lütfen daha sonra tekrar deneyin." }, { status: 500 });
+  } finally {
+    metric("applications.submission_attempts", 1, { outcome });
+    if (outcome === "success") {
+      metric("applications.submitted", 1, { outcome });
+    }
+    metric("applications.duration_ms", performance.now() - startedAt, {
+      outcome,
+    });
+  }
+}

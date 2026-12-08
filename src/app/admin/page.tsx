@@ -1,0 +1,36 @@
+import { redirect } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import AdminPanel from "@/components/admin-panel";
+import { getAdminAccess } from "@/lib/admin-auth";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminPage() {
+  const access = await getAdminAccess();
+
+  if (!access.ok && access.status === 401) {
+    redirect("/admin/sign-in");
+  }
+
+  if (!access.ok) {
+    return (
+      <main className="admin-access-page">
+        <section className="admin-access-card">
+          <Link className="wordmark" href="/" aria-label="MediaNext ana sayfa">
+            <Image className="brand-logo" src="/medianext-logo.png" alt="MediaNext Zirvesi" width={768} height={768} />
+          </Link>
+          <h1>{access.status === 403 ? "Bu alana erişim izniniz yok." : "Yönetim paneli henüz yapılandırılmadı."}</h1>
+          <p>
+            {access.status === 403
+              ? "Yönetici erişimi için yetkili organizatörle iletişime geçin."
+              : "Vercel ortam değişkenlerinde Clerk anahtarlarını ve ADMIN_EMAILS listesini ayarlayın."}
+          </p>
+          <Link className="button button-dark" href="/">Ana sayfaya dön <span aria-hidden="true">↗</span></Link>
+        </section>
+      </main>
+    );
+  }
+
+  return <AdminPanel email={access.email} />;
+}

@@ -1,0 +1,63 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE TABLE IF NOT EXISTS event_settings (
+  id integer PRIMARY KEY CHECK (id = 1),
+  event_date text NOT NULL,
+  venue text NOT NULL,
+  instagram_url text NOT NULL,
+  application_deadline timestamptz,
+  application_open boolean NOT NULL DEFAULT true,
+  application_policy_url text NOT NULL DEFAULT '',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO event_settings (id, event_date, venue, instagram_url)
+VALUES (
+  1,
+  '17–18 Nisan 2027',
+  'Bağcılar Belediyesi Başkanlık Salonu (Yeni Hizmet Binası)',
+  'https://www.instagram.com/medianext.zirve/'
+)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS announcements (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  body text NOT NULL,
+  published boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS applications (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  full_name text NOT NULL,
+  email text NOT NULL,
+  school_or_workplace text NOT NULL,
+  interest_area text NOT NULL,
+  motivation text NOT NULL,
+  status text NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'reviewing', 'accepted', 'rejected')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS people (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  section text NOT NULL CHECK (section IN ('team', 'speaker')),
+  name text NOT NULL,
+  title text NOT NULL,
+  image_url text NOT NULL DEFAULT '',
+  sort_order integer NOT NULL DEFAULT 0,
+  visible boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS sponsors (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  logo_url text NOT NULL DEFAULT '',
+  website_url text NOT NULL DEFAULT '',
+  sort_order integer NOT NULL DEFAULT 0,
+  visible boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
