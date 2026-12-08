@@ -24,10 +24,10 @@
 .announcement-item p { margin: 0; color: #aaa4a5; font-size: 10px; line-height: 1.65; }
 .home-hero .hero-actions { margin-top: 20px; }
 
-.phone-stage { width: min(100%, 440px); position: relative; justify-self: end; padding: 8px 0 26px; }
+.phone-stage { width: min(100%, 400px); position: relative; justify-self: end; padding: 8px 0 26px; }
 .phone-glow { position: absolute; inset: 12% -12% 9%; z-index: 0; background: radial-gradient(ellipse, rgba(201, 22, 43, .2), transparent 68%); pointer-events: none; }
-.iphone { width: 100%; max-width: 410px; position: relative; z-index: 1; margin: 0 auto; padding: 9px; border: 1px solid #6b6768; border-radius: 52px; background: linear-gradient(135deg, #555152, #161415 30%, #484445 70%, #151314); box-shadow: 0 28px 80px rgba(0,0,0,.62), inset 0 0 0 2px #090808; }
-.iphone-screen { height: 800px; position: relative; overflow-x: hidden; overflow-y: auto; border-radius: 43px; color: #171515; background: #faf9f8; scrollbar-width: none; }
+.iphone { width: 100%; max-width: 370px; position: relative; z-index: 1; margin: 0 auto; padding: 9px; border: 1px solid #6b6768; border-radius: 52px; background: linear-gradient(135deg, #555152, #161415 30%, #484445 70%, #151314); box-shadow: 0 28px 80px rgba(0,0,0,.62), inset 0 0 0 2px #090808; transform: rotate(2.5deg); }
+.iphone-screen { height: 680px; position: relative; overflow-x: hidden; overflow-y: auto; border-radius: 43px; color: #171515; background: #faf9f8; scrollbar-width: none; }
 .iphone-screen::-webkit-scrollbar { display: none; }
 .dynamic-island { width: 96px; height: 26px; position: absolute; z-index: 3; top: 9px; left: 50%; transform: translateX(-50%); border-radius: 22px; background: #050505; }
 .phone-status-bar { height: 40px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font: 9px var(--font); font-weight: 800; }
@@ -38,8 +38,10 @@
 .instagram-profile-copy strong { font-size: 12px; letter-spacing: -.02em; }
 .instagram-profile-copy small { overflow: hidden; color: #8a8585; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .instagram-profile-link { flex: 0 0 auto; color: #68518c; font-size: 9px; font-weight: 700; }
-.instagram-posts { padding: 4px 2px; }
-.instagram-embed { display: block; width: 100%; height: 400px; border: 0; background: #fff; }
+.instagram-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #efefef; }
+.instagram-cell { display: block; aspect-ratio: 1; overflow: hidden; background: #ddd; }
+.instagram-cell img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .25s ease; }
+.instagram-cell:hover img { transform: scale(1.06); }
 .instagram-all-posts { display: block; padding: 12px; color: #68518c; text-align: center; background: #faf9f8; font-size: 9px; font-weight: 700; }
 .phone-caption { position: absolute; z-index: 2; right: 0; bottom: 0; margin: 0; color: var(--muted); font: 9px var(--mono); letter-spacing: .05em; }
 .phone-caption .live-dot { width: 6px; height: 6px; margin-right: 5px; }
@@ -168,9 +170,9 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
 .admin-signin-page { align-content: center; gap: 22px; }
 
 @media (max-width: 800px) {
-  .home-hero-main { grid-template-columns: minmax(0, 1fr) minmax(280px, .82fr); gap: 4%; }
-  .phone-stage { width: min(100%, 380px); }
-  .iphone-screen { height: 720px; }
+  .home-hero-main { grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 4%; }
+  .phone-stage { width: min(100%, 350px); }
+  .iphone-screen { height: 620px; }
   .department-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .admin-layout { grid-template-columns: 195px minmax(0, 1fr); }
   .admin-sidebar { padding-left: 20px; }
@@ -189,8 +191,8 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
   .announcement-item h3 { font-size: 11px; }
   .announcement-item p { font-size: 9px; }
   .home-hero .hero-actions { flex-wrap: wrap; }
-  .phone-stage { width: min(100%, 340px); justify-self: center; }
-  .iphone-screen { height: 660px; }
+  .phone-stage { width: min(100%, 320px); justify-self: center; }
+  .iphone-screen { height: 580px; }
   .hero-venue-fact { display: none; }
   .applications-heading { display: block; }
   .application-date { max-width: none; margin: 20px 0 0; }

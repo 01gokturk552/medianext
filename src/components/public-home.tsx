@@ -10,9 +10,9 @@ import {
 import { usePublicSiteData } from "@/components/use-public-site";
 
 const instagramPosts = [
-  "https://www.instagram.com/p/Dgp7o6XieFh/",
-  "https://www.instagram.com/p/Dgp7lZsCe2s/",
-  "https://www.instagram.com/p/Dgp7gVMi-dD/",
+  { code: "Dgp7o6XieFh", url: "https://www.instagram.com/p/Dgp7o6XieFh/" },
+  { code: "Dgp7lZsCe2s", url: "https://www.instagram.com/p/Dgp7lZsCe2s/" },
+  { code: "Dgp7gVMi-dD", url: "https://www.instagram.com/p/Dgp7gVMi-dD/" },
 ];
 
 function InstagramPhone({ profileUrl }: { profileUrl: string }) {
@@ -41,17 +41,23 @@ function InstagramPhone({ profileUrl }: { profileUrl: string }) {
                 Profil ↗
               </a>
             </div>
-            <div className="instagram-posts">
-              {instagramPosts.map((postUrl) => (
-                <iframe
-                  className="instagram-embed"
-                  key={postUrl}
-                  src={`${postUrl}embed/`}
-                  title="MediaNext Instagram gönderisi"
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allow="encrypted-media; picture-in-picture"
-                />
+            <div className="instagram-grid">
+              {instagramPosts.map((post) => (
+                <a
+                  className="instagram-cell"
+                  key={post.code}
+                  href={post.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="MediaNext Instagram gönderisi"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`https://www.instagram.com/p/${post.code}/media/?size=m`}
+                    alt="MediaNext Instagram gönderisi"
+                    loading="lazy"
+                  />
+                </a>
               ))}
             </div>
             <a
@@ -65,7 +71,7 @@ function InstagramPhone({ profileUrl }: { profileUrl: string }) {
           </div>
         </div>
         <p className="phone-caption">
-          <span className="live-dot" /> GERÇEK INSTAGRAM GÖNDERİLERİ
+          <span className="live-dot" /> @medianext.zirve · CANLI INSTAGRAM
         </p>
       </aside>
     </>
