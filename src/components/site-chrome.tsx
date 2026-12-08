@@ -1,0 +1,88 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+const navLinks = [
+  { href: "/", label: "Ana sayfa" },
+  { href: "/ekip", label: "Ekibimiz" },
+  { href: "/basvuru", label: "Başvurular" },
+  { href: "/iletisim", label: "İletişim" },
+];
+
+export function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+
+  return (
+    <header className="site-header">
+      <Link className="wordmark" href="/" aria-label="MediaNext ana sayfa">
+        <Image
+          className="brand-logo"
+          src="/medianext-logo.png"
+          alt="MediaNext Zirvesi"
+          width={768}
+          height={768}
+          priority
+        />
+      </Link>
+      <button
+        className="menu-toggle"
+        type="button"
+        aria-expanded={menuOpen}
+        aria-controls="site-nav"
+        aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <span />
+        <span />
+      </button>
+      <nav
+        className={menuOpen ? "site-nav is-open" : "site-nav"}
+        id="site-nav"
+        aria-label="Ana menü"
+      >
+        {navLinks.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={pathname === link.href ? "page" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
+            {link.label}
+          </Link>
+        ))}
+        <Link
+          className="nav-cta"
+          href="/basvuru"
+          onClick={() => setMenuOpen(false)}
+        >
+          Başvur <span aria-hidden="true">↗</span>
+        </Link>
+      </nav>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <Link className="wordmark footer-wordmark" href="/" aria-label="MediaNext ana sayfa">
+        <Image
+          className="brand-logo"
+          src="/medianext-logo.png"
+          alt="MediaNext Zirvesi"
+          width={768}
+          height={768}
+        />
+      </Link>
+      <span className="footer-caption">FİKİRLERİN BULUŞMA NOKTASI.</span>
+      <Link className="back-top" href="/">
+        BAŞA DÖN ↑
+      </Link>
+      <span className="copyright">© MEDIANEXT ZİRVESİ</span>
+    </footer>
+  );
+}
