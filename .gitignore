@@ -48,3 +48,6 @@ next-env.d.ts
 /script.js
 /styles.css
 .neon
+
+.vercel
+.env*

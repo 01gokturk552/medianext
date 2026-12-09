@@ -47,6 +47,7 @@ export default async function AdminPage() {
       department={access.department}
       canManageContent={access.canManageContent}
       canReviewApplications={access.canReviewApplications}
+      canPostAnnouncements={access.canPostAnnouncements}
     />
   );
 }

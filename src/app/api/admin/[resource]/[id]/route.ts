@@ -89,11 +89,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       return Response.json({ message: "Başvuru durumu güncellendi." });
     }
 
-    if (!access.canManageContent) {
-      return jsonError("Bu işlem için yetkiniz yok.", 403);
-    }
-
     if (resource === "announcements") {
+      if (!access.canPostAnnouncements) {
+        return jsonError("Bu işlem için yetkiniz yok.", 403);
+      }
       const parsed = announcementInputSchema.partial().safeParse(body);
       if (!parsed.success || Object.keys(parsed.data).length === 0) {
         return jsonError("Duyuru bilgileri geçersiz.", 400);
@@ -104,6 +103,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       const rows = await sql`UPDATE announcements SET title = COALESCE(${title ?? null}, title), body = COALESCE(${text ?? null}, body), published = COALESCE(${published ?? null}, published), updated_at = now() WHERE id = ${id} RETURNING id`;
       if (!rows.length) return jsonError("Duyuru bulunamadı.", 404);
       return Response.json({ message: "Duyuru güncellendi." });
+    }
+
+    if (!access.canManageContent) {
+      return jsonError("Bu işlem için yetkiniz yok.", 403);
     }
 
     if (resource === "people") {
@@ -201,7 +204,11 @@ export async function DELETE(request: Request, context: RouteContext) {
     if (!access.ok) return jsonError(access.message, access.status);
     if (!isSameOrigin(request)) return jsonError("İstek kaynağı doğrulanamadı.", 403);
     if (safeResource === "unknown") return jsonError("Bu kayıt silinemez.", 405);
-    if (!access.canManageContent) {
+    const canDelete =
+      resource === "announcements"
+        ? access.canPostAnnouncements
+        : access.canManageContent;
+    if (!canDelete) {
       return jsonError("Bu işlem için yetkiniz yok.", 403);
     }
 

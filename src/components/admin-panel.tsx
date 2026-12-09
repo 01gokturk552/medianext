@@ -19,6 +19,7 @@ type AnnouncementRecord = {
   title: string;
   body: string;
   published: boolean;
+  authorLabel: string;
   createdAt: string;
 };
 
@@ -127,6 +128,7 @@ export default function AdminPanel({
   department,
   canManageContent,
   canReviewApplications,
+  canPostAnnouncements,
 }: {
   email: string;
   role: PanelRole;
@@ -134,13 +136,22 @@ export default function AdminPanel({
   department: ApplicationDepartmentId | null;
   canManageContent: boolean;
   canReviewApplications: boolean;
+  canPostAnnouncements: boolean;
 }) {
   const isScoped = role === "president" || role === "member";
   const sections = canManageContent
     ? allSections
-    : allSections.filter((section) => section.id === "applications");
+    : allSections.filter(
+        (section) =>
+          section.id === "applications" ||
+          (section.id === "announcements" && canPostAnnouncements),
+      );
   const [activeSection, setActiveSection] = useState<PanelSection>(
-    canManageContent ? "settings" : "applications",
+    canManageContent
+      ? "settings"
+      : canPostAnnouncements
+        ? "announcements"
+        : "applications",
   );
   const [settings, setSettings] = useState<SiteSettings>(defaultSiteSettings);
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
@@ -195,10 +206,14 @@ export default function AdminPanel({
         setSponsors(nextSponsors);
         setMembers(nextMembers);
       } else {
-        const nextApplications = await requestJson<ApplicationData>(
-          "/api/admin/applications",
-        );
+        const [nextApplications, nextAnnouncements] = await Promise.all([
+          requestJson<ApplicationData>("/api/admin/applications"),
+          canPostAnnouncements
+            ? requestJson<AnnouncementRecord[]>("/api/admin/announcements")
+            : Promise.resolve<AnnouncementRecord[]>([]),
+        ]);
         setApplications(nextApplications);
+        setAnnouncements(nextAnnouncements);
       }
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Panel yüklenemedi.");
@@ -238,11 +253,15 @@ export default function AdminPanel({
           setSponsors(nextSponsors);
           setMembers(nextMembers);
         } else {
-          const nextApplications = await requestJson<ApplicationData>(
-            "/api/admin/applications",
-          );
+          const [nextApplications, nextAnnouncements] = await Promise.all([
+            requestJson<ApplicationData>("/api/admin/applications"),
+            canPostAnnouncements
+              ? requestJson<AnnouncementRecord[]>("/api/admin/announcements")
+              : Promise.resolve<AnnouncementRecord[]>([]),
+          ]);
           if (!active) return;
           setApplications(nextApplications);
+          setAnnouncements(nextAnnouncements);
         }
       } catch (loadError) {
         if (active) {
@@ -552,7 +571,7 @@ export default function AdminPanel({
             </form>
           )}
 
-          {!loading && activeSection === "announcements" && canManageContent && (
+          {!loading && activeSection === "announcements" && canPostAnnouncements && (
             <div className="admin-stack">
               <form className="admin-form" onSubmit={saveAnnouncement}>
                 <h3>Yeni duyuru</h3>
@@ -566,7 +585,7 @@ export default function AdminPanel({
                 {announcements.length === 0 && <p>Henüz duyuru eklenmedi.</p>}
                 {announcements.map((item) => (
                   <article className="admin-record" key={item.id}>
-                    <div><h4>{item.title}</h4><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleDateString("tr-TR")}</small></div>
+                    <div><h4>{item.title}</h4><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleDateString("tr-TR")}{item.authorLabel ? ` · ${item.authorLabel}` : ""}</small></div>
                     <div className="admin-record-actions">
                       <button type="button" onClick={() => void updateAnnouncement(item, { published: !item.published })}>
                         {item.published ? "Yayından kaldır" : "Yayınla"}

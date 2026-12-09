@@ -16,6 +16,8 @@ export type PanelAccess =
       department: ApplicationDepartmentId | null;
       canManageContent: boolean;
       canReviewApplications: boolean;
+      canPostAnnouncements: boolean;
+      name: string;
       memberId: string | null;
     }
   | {
@@ -55,6 +57,9 @@ export async function getPanelAccess(): Promise<PanelAccess> {
   }
 
   const email = verifiedEmail.emailAddress.toLowerCase();
+  const name =
+    [user.firstName, user.lastName].filter(Boolean).join(" ").trim() ||
+    email.split("@")[0];
   const ownerEmails = new Set(
     process.env.ADMIN_EMAILS.split(",")
       .map((item) => item.trim().toLowerCase())
@@ -69,6 +74,8 @@ export async function getPanelAccess(): Promise<PanelAccess> {
       department: null,
       canManageContent: true,
       canReviewApplications: true,
+      canPostAnnouncements: true,
+      name,
       memberId: null,
     };
   }
@@ -143,6 +150,8 @@ export async function getPanelAccess(): Promise<PanelAccess> {
     department,
     canManageContent: role === "admin",
     canReviewApplications: role === "president",
+    canPostAnnouncements: role !== "member",
+    name,
     memberId: String(member.id),
   };
 }

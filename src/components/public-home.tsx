@@ -50,6 +50,11 @@ function AnnouncementsPhone({
                     )}
                   </time>
                   <h3>{announcement.title}</h3>
+                  {announcement.authorLabel && (
+                    <span className="phone-announcement-author">
+                      {announcement.authorLabel}
+                    </span>
+                  )}
                   <p>{announcement.body}</p>
                 </article>
               ))

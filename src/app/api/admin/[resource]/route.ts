@@ -32,6 +32,20 @@ function isoDate(value: unknown) {
   return date.toISOString();
 }
 
+function announcementAuthorLabel(
+  access: Extract<Awaited<ReturnType<typeof getPanelAccess>>, { ok: true }>,
+) {
+  const roleTitle =
+    access.role === "owner"
+      ? "Üye Geliştirme Ekibi"
+      : access.role === "admin"
+        ? "Admin"
+        : access.role === "president"
+          ? `${access.department ?? ""} Başkanı`.trim()
+          : `${access.department ?? ""} Üyesi`.trim();
+  return `${roleTitle} - ${access.name}`;
+}
+
 function applicationDepartment(value: unknown): ApplicationDepartmentId | null {
   if (value === null) return null;
   if (!isApplicationDepartment(value)) {
@@ -88,7 +102,11 @@ export async function GET(request: Request, context: RouteContext) {
       );
     }
 
-    if (resource !== "applications" && !access.canManageContent) {
+    const canReadResource =
+      resource === "applications" ||
+      (resource === "announcements" && access.canPostAnnouncements) ||
+      access.canManageContent;
+    if (!canReadResource) {
       return jsonError("Bu bölüme erişim izniniz yok.", 403);
     }
 
@@ -106,13 +124,14 @@ export async function GET(request: Request, context: RouteContext) {
     }
 
     if (resource === "announcements") {
-      const rows = await sql`SELECT id, title, body, published, created_at FROM announcements ORDER BY created_at DESC`;
+      const rows = await sql`SELECT id, title, body, published, author_label, created_at FROM announcements ORDER BY created_at DESC`;
       return Response.json(
         rows.map((row) => ({
           id: String(row.id),
           title: String(row.title),
           body: String(row.body),
           published: Boolean(row.published),
+          authorLabel: row.author_label ? String(row.author_label) : "",
           createdAt: isoDate(row.created_at),
         })),
       );
@@ -206,7 +225,11 @@ export async function POST(request: Request, context: RouteContext) {
     if (!access.ok) return jsonError(access.message, access.status);
     if (!isSameOrigin(request)) return jsonError("İstek kaynağı doğrulanamadı.", 403);
     if (safeResource === "unknown") return jsonError("Bilinmeyen kaynak.", 404);
-    if (!access.canManageContent) {
+    const canWriteResource =
+      resource === "announcements"
+        ? access.canPostAnnouncements
+        : access.canManageContent;
+    if (!canWriteResource) {
       return jsonError("Bu işlem için yetkiniz yok.", 403);
     }
 
@@ -234,7 +257,8 @@ export async function POST(request: Request, context: RouteContext) {
       const parsed = announcementInputSchema.safeParse(body);
       if (!parsed.success) return jsonError("Duyuru bilgileri geçersiz.", 400);
       const { title, body: text, published } = parsed.data;
-      const rows = await sql`INSERT INTO announcements (title, body, published) VALUES (${title}, ${text}, ${published}) RETURNING id`;
+      const authorLabel = announcementAuthorLabel(access);
+      const rows = await sql`INSERT INTO announcements (title, body, published, author_label) VALUES (${title}, ${text}, ${published}, ${authorLabel}) RETURNING id`;
       return Response.json({ id: String(rows[0].id) }, { status: 201 });
     }
 

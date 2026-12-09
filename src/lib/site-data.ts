@@ -161,7 +161,7 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
   const [settingsRows, announcementRows, teamRows, speakerRows, sponsorRows] =
     await Promise.all([
       sql`SELECT event_date, venue, instagram_url, application_deadline, application_open, application_policy_url FROM event_settings WHERE id = 1`,
-      sql`SELECT id, title, body, created_at FROM announcements WHERE published = true ORDER BY created_at DESC LIMIT 20`,
+      sql`SELECT id, title, body, author_label, created_at FROM announcements WHERE published = true ORDER BY created_at DESC LIMIT 20`,
       sql`SELECT id, name, title, image_url, sort_order FROM people WHERE section = 'team' AND visible = true ORDER BY sort_order ASC, created_at ASC`,
       sql`SELECT id, name, title, image_url, sort_order FROM people WHERE section = 'speaker' AND visible = true ORDER BY sort_order ASC, created_at ASC`,
       sql`SELECT id, name, logo_url, website_url, sort_order FROM sponsors WHERE visible = true ORDER BY sort_order ASC, created_at ASC`,
@@ -185,6 +185,9 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
       id: String(announcement.id),
       title: String(announcement.title),
       body: String(announcement.body),
+      authorLabel: announcement.author_label
+        ? String(announcement.author_label)
+        : "",
       createdAt: toIsoDate(announcement.created_at),
     })),
     team: teamRows.map((person) => ({
