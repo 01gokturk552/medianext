@@ -156,6 +156,13 @@ export async function getPanelAccess(): Promise<PanelAccess> {
   };
 }
 
+export function hasDepartmentAccess(
+  access: Extract<PanelAccess, { ok: true }>,
+  department: ApplicationDepartmentId,
+) {
+  return access.canManageContent || access.department === department;
+}
+
 export function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }

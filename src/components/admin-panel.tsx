@@ -5,6 +5,13 @@ import { SignOutButton } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
 import QRCode from "qrcode";
+import QrScanner from "@/components/qr-scanner";
+import {
+  DepotModule,
+  MailModule,
+  PrInventoryModule,
+  PrVideosModule,
+} from "@/components/panel-modules";
 import {
   applicationDepartments,
   applicationDepartmentIds,
@@ -72,6 +79,11 @@ type PanelSection =
   | "settings"
   | "announcements"
   | "applications"
+  | "pr-videos"
+  | "pr-inventory"
+  | "depot"
+  | "mail"
+  | "qr"
   | "team"
   | "speakers"
   | "sponsors"
@@ -89,7 +101,7 @@ const allSections: { id: PanelSection; label: string }[] = [
   { id: "members", label: "Üyeler & IP" },
 ];
 
-async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+export async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
     headers: {
@@ -139,19 +151,48 @@ export default function AdminPanel({
   canPostAnnouncements: boolean;
 }) {
   const isScoped = role === "president" || role === "member";
+  const showModule = (dept: ApplicationDepartmentId) =>
+    canManageContent || department === dept;
+  const moduleSections: { id: PanelSection; label: string }[] = [
+    ...(showModule("PR")
+      ? [
+          { id: "pr-videos" as const, label: "PR Videoları" },
+          { id: "pr-inventory" as const, label: "PR Eşya Listesi" },
+        ]
+      : []),
+    ...(showModule("SAHA")
+      ? [{ id: "depot" as const, label: "Depo" }]
+      : []),
+    ...(canManageContent || department === "FINANS" || department === "IK"
+      ? [{ id: "mail" as const, label: "Mail Kampanyaları" }]
+      : []),
+    ...(showModule("SAHA") || showModule("IK")
+      ? [{ id: "qr" as const, label: "QR Tara" }]
+      : []),
+  ];
   const sections = canManageContent
-    ? allSections
-    : allSections.filter(
-        (section) =>
-          section.id === "applications" ||
-          (section.id === "announcements" && canPostAnnouncements),
-      );
+    ? [
+        ...allSections.filter((section) =>
+          ["settings", "announcements", "applications"].includes(section.id),
+        ),
+        ...moduleSections,
+        ...allSections.filter((section) =>
+          ["team", "speakers", "sponsors", "members"].includes(section.id),
+        ),
+      ]
+    : [
+        ...allSections.filter(
+          (section) =>
+            section.id === "applications" ||
+            (section.id === "announcements" && canPostAnnouncements),
+        ),
+        ...moduleSections,
+      ];
   const [activeSection, setActiveSection] = useState<PanelSection>(
     canManageContent
       ? "settings"
-      : canPostAnnouncements
-        ? "announcements"
-        : "applications",
+      : moduleSections[0]?.id ??
+          (canPostAnnouncements ? "announcements" : "applications"),
   );
   const [settings, setSettings] = useState<SiteSettings>(defaultSiteSettings);
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
@@ -597,6 +638,21 @@ export default function AdminPanel({
               </div>
             </div>
           )}
+
+          {!loading && activeSection === "pr-videos" && <PrVideosModule />}
+
+          {!loading && activeSection === "pr-inventory" && <PrInventoryModule />}
+
+          {!loading && activeSection === "depot" && <DepotModule />}
+
+          {!loading && activeSection === "mail" && (
+            <MailModule
+              canManageContent={canManageContent}
+              department={department}
+            />
+          )}
+
+          {!loading && activeSection === "qr" && <QrScanner />}
 
           {!loading && activeSection === "applications" && (
             <div className="admin-stack">

@@ -1,5 +1,6 @@
-import { metric } from "@vercel/functions";
+import { metric, waitUntil } from "@vercel/functions";
 import { getPublicSiteData } from "@/lib/site-data";
+import { processDueJobs } from "@/lib/jobs";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,7 @@ export async function GET() {
   let outcome = "success";
 
   try {
+    waitUntil(processDueJobs().catch(() => {}));
     const data = await getPublicSiteData();
     return Response.json(data, {
       headers: { "Cache-Control": "no-store" },

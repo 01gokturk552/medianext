@@ -1,6 +1,17 @@
 import { metric } from "@vercel/functions";
-import { getPanelAccess, isSameOrigin, jsonError } from "@/lib/admin-auth";
+import {
+  getPanelAccess,
+  hasDepartmentAccess,
+  isSameOrigin,
+  jsonError,
+} from "@/lib/admin-auth";
 import { getSql } from "@/lib/db";
+import {
+  depotItemInputSchema,
+  mailCampaignInputSchema,
+  prInventoryInputSchema,
+  prVideoInputSchema,
+} from "@/lib/module-schemas";
 import {
   announcementInputSchema,
   memberInputSchema,
@@ -10,6 +21,14 @@ import {
 import { z } from "zod";
 
 type RouteContext = { params: Promise<{ resource: string; id: string }> };
+const patchPrVideoSchema = prVideoInputSchema
+  .partial()
+  .extend({ status: z.literal("cancelled").optional() });
+const patchDepotSchema = depotItemInputSchema.partial();
+const patchMailCampaignSchema = mailCampaignInputSchema
+  .partial()
+  .omit({ department: true })
+  .extend({ status: z.literal("cancelled").optional() });
 const patchApplicationSchema = z.object({
   status: z.enum(["pending", "reviewing", "accepted", "rejected"]),
 });
@@ -105,6 +124,77 @@ export async function PATCH(request: Request, context: RouteContext) {
       return Response.json({ message: "Duyuru güncellendi." });
     }
 
+    if (resource === "pr-videos") {
+      if (!hasDepartmentAccess(access, "PR")) {
+        return jsonError("Bu işlem için yetkiniz yok.", 403);
+      }
+      const parsed = patchPrVideoSchema.safeParse(body);
+      if (!parsed.success || Object.keys(parsed.data).length === 0) {
+        return jsonError("Video bilgileri geçersiz.", 400);
+      }
+      const video = parsed.data;
+      const scheduledAt = video.scheduledAt
+        ? new Date(video.scheduledAt).toISOString()
+        : null;
+      const rows = await sql`UPDATE pr_videos SET title = COALESCE(${video.title ?? null}, title), video_url = COALESCE(${video.videoUrl ?? null}, video_url), caption = COALESCE(${video.caption ?? null}, caption), scheduled_at = COALESCE(${scheduledAt}, scheduled_at), status = COALESCE(${video.status ?? null}, status), updated_at = now() WHERE id = ${id} RETURNING id`;
+      if (!rows.length) return jsonError("Video bulunamadı.", 404);
+      return Response.json({ message: "Video güncellendi." });
+    }
+
+    if (resource === "pr-inventory") {
+      if (!hasDepartmentAccess(access, "PR")) {
+        return jsonError("Bu işlem için yetkiniz yok.", 403);
+      }
+      const parsed = prInventoryInputSchema.partial().safeParse(body);
+      if (!parsed.success || Object.keys(parsed.data).length === 0) {
+        return jsonError("Eşya bilgileri geçersiz.", 400);
+      }
+      const item = parsed.data;
+      const rows = await sql`UPDATE pr_inventory SET name = COALESCE(${item.name ?? null}, name), description = COALESCE(${item.description ?? null}, description), photo_url = COALESCE(${item.photoUrl ?? null}, photo_url), sort_order = COALESCE(${item.sortOrder ?? null}, sort_order) WHERE id = ${id} RETURNING id`;
+      if (!rows.length) return jsonError("Eşya bulunamadı.", 404);
+      return Response.json({ message: "Eşya güncellendi." });
+    }
+
+    if (resource === "depot") {
+      if (!hasDepartmentAccess(access, "SAHA")) {
+        return jsonError("Bu işlem için yetkiniz yok.", 403);
+      }
+      const parsed = patchDepotSchema.safeParse(body);
+      if (!parsed.success || Object.keys(parsed.data).length === 0) {
+        return jsonError("Depo bilgileri geçersiz.", 400);
+      }
+      const item = parsed.data;
+      const rows = await sql`UPDATE depot_items SET name = COALESCE(${item.name ?? null}, name), quantity = COALESCE(${item.quantity ?? null}, quantity), unit = COALESCE(${item.unit ?? null}, unit), note = COALESCE(${item.note ?? null}, note), updated_by = ${access.email}, updated_at = now() WHERE id = ${id} RETURNING id`;
+      if (!rows.length) return jsonError("Depo kaydı bulunamadı.", 404);
+      return Response.json({ message: "Depo kaydı güncellendi." });
+    }
+
+    if (resource === "mail-campaigns") {
+      const canMail =
+        access.canManageContent ||
+        access.department === "FINANS" ||
+        access.department === "IK";
+      if (!canMail) {
+        return jsonError("Bu işlem için yetkiniz yok.", 403);
+      }
+      const parsed = patchMailCampaignSchema.safeParse(body);
+      if (!parsed.success || Object.keys(parsed.data).length === 0) {
+        return jsonError("Mail bilgileri geçersiz.", 400);
+      }
+      const campaign = parsed.data;
+      const sendAt = campaign.sendAt
+        ? new Date(campaign.sendAt).toISOString()
+        : null;
+      if (access.canManageContent) {
+        const rows = await sql`UPDATE mail_campaigns SET subject = COALESCE(${campaign.subject ?? null}, subject), body = COALESCE(${campaign.body ?? null}, body), recipients = COALESCE(${campaign.recipients ?? null}, recipients), send_at = COALESCE(${sendAt}, send_at), status = COALESCE(${campaign.status ?? null}, status) WHERE id = ${id} RETURNING id`;
+        if (!rows.length) return jsonError("Kampanya bulunamadı.", 404);
+      } else {
+        const rows = await sql`UPDATE mail_campaigns SET subject = COALESCE(${campaign.subject ?? null}, subject), body = COALESCE(${campaign.body ?? null}, body), recipients = COALESCE(${campaign.recipients ?? null}, recipients), send_at = COALESCE(${sendAt}, send_at), status = COALESCE(${campaign.status ?? null}, status) WHERE id = ${id} AND department = ${access.department} RETURNING id`;
+        if (!rows.length) return jsonError("Kampanya bulunamadı veya yetkiniz yok.", 404);
+      }
+      return Response.json({ message: "Kampanya güncellendi." });
+    }
+
     if (!access.canManageContent) {
       return jsonError("Bu işlem için yetkiniz yok.", 403);
     }
@@ -192,9 +282,16 @@ export async function POST(request: Request, context: RouteContext) {
 export async function DELETE(request: Request, context: RouteContext) {
   const startedAt = performance.now();
   const { resource, id } = await context.params;
-  const safeResource = ["announcements", "people", "sponsors", "members"].includes(
-    resource,
-  )
+  const safeResource = [
+    "announcements",
+    "people",
+    "sponsors",
+    "members",
+    "pr-videos",
+    "pr-inventory",
+    "depot",
+    "mail-campaigns",
+  ].includes(resource)
     ? resource
     : "unknown";
   let outcome = "success";
@@ -207,7 +304,15 @@ export async function DELETE(request: Request, context: RouteContext) {
     const canDelete =
       resource === "announcements"
         ? access.canPostAnnouncements
-        : access.canManageContent;
+        : ["pr-videos", "pr-inventory"].includes(resource)
+          ? hasDepartmentAccess(access, "PR")
+          : resource === "depot"
+            ? hasDepartmentAccess(access, "SAHA")
+            : resource === "mail-campaigns"
+              ? access.canManageContent ||
+                access.department === "FINANS" ||
+                access.department === "IK"
+              : access.canManageContent;
     if (!canDelete) {
       return jsonError("Bu işlem için yetkiniz yok.", 403);
     }
@@ -220,6 +325,23 @@ export async function DELETE(request: Request, context: RouteContext) {
     } else if (resource === "people") {
       const rows = await sql`DELETE FROM people WHERE id = ${id} RETURNING id`;
       if (!rows.length) return jsonError("Kayıt bulunamadı.", 404);
+    } else if (resource === "pr-videos") {
+      const rows = await sql`DELETE FROM pr_videos WHERE id = ${id} RETURNING id`;
+      if (!rows.length) return jsonError("Kayıt bulunamadı.", 404);
+    } else if (resource === "pr-inventory") {
+      const rows = await sql`DELETE FROM pr_inventory WHERE id = ${id} RETURNING id`;
+      if (!rows.length) return jsonError("Kayıt bulunamadı.", 404);
+    } else if (resource === "depot") {
+      const rows = await sql`DELETE FROM depot_items WHERE id = ${id} RETURNING id`;
+      if (!rows.length) return jsonError("Kayıt bulunamadı.", 404);
+    } else if (resource === "mail-campaigns") {
+      if (access.canManageContent) {
+        const rows = await sql`DELETE FROM mail_campaigns WHERE id = ${id} RETURNING id`;
+        if (!rows.length) return jsonError("Kayıt bulunamadı.", 404);
+      } else {
+        const rows = await sql`DELETE FROM mail_campaigns WHERE id = ${id} AND department = ${access.department} RETURNING id`;
+        if (!rows.length) return jsonError("Kayıt bulunamadı veya yetkiniz yok.", 404);
+      }
     } else if (resource === "members") {
       if (access.memberId === id) {
         return jsonError("Kendi üyelik kaydınızı silemezsiniz.", 403);

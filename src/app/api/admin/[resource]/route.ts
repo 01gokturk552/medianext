@@ -1,6 +1,18 @@
-import { metric } from "@vercel/functions";
-import { getPanelAccess, isSameOrigin, jsonError } from "@/lib/admin-auth";
+import { metric, waitUntil } from "@vercel/functions";
+import {
+  getPanelAccess,
+  hasDepartmentAccess,
+  isSameOrigin,
+  jsonError,
+} from "@/lib/admin-auth";
 import { getSql } from "@/lib/db";
+import { processDueJobs } from "@/lib/jobs";
+import {
+  depotItemInputSchema,
+  mailCampaignInputSchema,
+  prInventoryInputSchema,
+  prVideoInputSchema,
+} from "@/lib/module-schemas";
 import {
   announcementInputSchema,
   memberInputSchema,
@@ -21,6 +33,10 @@ const allowedResources = new Set([
   "people",
   "sponsors",
   "members",
+  "pr-videos",
+  "pr-inventory",
+  "depot",
+  "mail-campaigns",
 ]);
 
 function isoDate(value: unknown) {
@@ -79,6 +95,7 @@ export async function GET(request: Request, context: RouteContext) {
     const access = await getPanelAccess();
     if (!access.ok) return jsonError(access.message, access.status);
     if (safeResource === "unknown") return jsonError("Bilinmeyen kaynak.", 404);
+    waitUntil(processDueJobs().catch(() => {}));
 
     const sql = getSql();
     if (resource === "members") {
@@ -105,6 +122,13 @@ export async function GET(request: Request, context: RouteContext) {
     const canReadResource =
       resource === "applications" ||
       (resource === "announcements" && access.canPostAnnouncements) ||
+      (["pr-videos", "pr-inventory"].includes(resource) &&
+        hasDepartmentAccess(access, "PR")) ||
+      (resource === "depot" && hasDepartmentAccess(access, "SAHA")) ||
+      (resource === "mail-campaigns" &&
+        (access.canManageContent ||
+          access.department === "FINANS" ||
+          access.department === "IK")) ||
       access.canManageContent;
     if (!canReadResource) {
       return jsonError("Bu bölüme erişim izniniz yok.", 403);
@@ -168,6 +192,85 @@ export async function GET(request: Request, context: RouteContext) {
       });
     }
 
+    if (resource === "pr-videos") {
+      const rows = await sql`SELECT id, title, video_url, caption, scheduled_at, status, instagram_media_id, error, created_by, created_at FROM pr_videos ORDER BY scheduled_at ASC`;
+      return Response.json(
+        rows.map((row) => ({
+          id: String(row.id),
+          title: String(row.title),
+          videoUrl: String(row.video_url),
+          caption: String(row.caption),
+          scheduledAt: isoDate(row.scheduled_at),
+          status: String(row.status),
+          instagramMediaId: row.instagram_media_id
+            ? String(row.instagram_media_id)
+            : null,
+          error: row.error ? String(row.error) : null,
+          createdBy: String(row.created_by),
+          createdAt: isoDate(row.created_at),
+        })),
+      );
+    }
+
+    if (resource === "pr-inventory") {
+      const rows = await sql`SELECT id, name, description, photo_url, sort_order, created_by, created_at FROM pr_inventory ORDER BY sort_order ASC, created_at ASC`;
+      return Response.json(
+        rows.map((row) => ({
+          id: String(row.id),
+          name: String(row.name),
+          description: String(row.description),
+          photoUrl: String(row.photo_url),
+          sortOrder: Number(row.sort_order),
+          createdBy: String(row.created_by),
+          createdAt: isoDate(row.created_at),
+        })),
+      );
+    }
+
+    if (resource === "depot") {
+      const rows = await sql`SELECT id, name, quantity, unit, note, updated_by, created_at, updated_at FROM depot_items ORDER BY name ASC`;
+      return Response.json(
+        rows.map((row) => ({
+          id: String(row.id),
+          name: String(row.name),
+          quantity: Number(row.quantity),
+          unit: String(row.unit),
+          note: String(row.note),
+          updatedBy: String(row.updated_by),
+          createdAt: isoDate(row.created_at),
+          updatedAt: isoDate(row.updated_at),
+        })),
+      );
+    }
+
+    if (resource === "mail-campaigns") {
+      const scopedDepartment =
+        access.canManageContent ||
+        (access.department !== "FINANS" && access.department !== "IK")
+          ? null
+          : access.department;
+      const rows = scopedDepartment
+        ? await sql`SELECT id, department, subject, body, recipients, send_at, status, error, sent_at, created_by, created_at FROM mail_campaigns WHERE department = ${scopedDepartment} ORDER BY send_at DESC`
+        : await sql`SELECT id, department, subject, body, recipients, send_at, status, error, sent_at, created_by, created_at FROM mail_campaigns ORDER BY send_at DESC`;
+      return Response.json(
+        rows.map((row) => ({
+          id: String(row.id),
+          department: String(row.department),
+          subject: String(row.subject),
+          body: String(row.body),
+          recipients: Array.isArray(row.recipients)
+            ? row.recipients.map(String)
+            : [],
+          sendAt: isoDate(row.send_at),
+          status: String(row.status),
+          error: row.error ? String(row.error) : null,
+          sentAt: row.sent_at ? isoDate(row.sent_at) : null,
+          createdBy: String(row.created_by),
+          createdAt: isoDate(row.created_at),
+        })),
+      );
+    }
+
     if (resource === "people") {
       const section = new URL(request.url).searchParams.get("section");
       if (section !== "team" && section !== "speaker") {
@@ -225,10 +328,20 @@ export async function POST(request: Request, context: RouteContext) {
     if (!access.ok) return jsonError(access.message, access.status);
     if (!isSameOrigin(request)) return jsonError("İstek kaynağı doğrulanamadı.", 403);
     if (safeResource === "unknown") return jsonError("Bilinmeyen kaynak.", 404);
+    const canWriteMail =
+      access.canManageContent ||
+      access.department === "FINANS" ||
+      access.department === "IK";
     const canWriteResource =
       resource === "announcements"
         ? access.canPostAnnouncements
-        : access.canManageContent;
+        : ["pr-videos", "pr-inventory"].includes(resource)
+          ? hasDepartmentAccess(access, "PR")
+          : resource === "depot"
+            ? hasDepartmentAccess(access, "SAHA")
+            : resource === "mail-campaigns"
+              ? canWriteMail
+              : access.canManageContent;
     if (!canWriteResource) {
       return jsonError("Bu işlem için yetkiniz yok.", 403);
     }
@@ -259,6 +372,51 @@ export async function POST(request: Request, context: RouteContext) {
       const { title, body: text, published } = parsed.data;
       const authorLabel = announcementAuthorLabel(access);
       const rows = await sql`INSERT INTO announcements (title, body, published, author_label) VALUES (${title}, ${text}, ${published}, ${authorLabel}) RETURNING id`;
+      return Response.json({ id: String(rows[0].id) }, { status: 201 });
+    }
+
+    if (resource === "pr-videos") {
+      const parsed = prVideoInputSchema.safeParse(body);
+      if (!parsed.success) return jsonError("Video bilgileri geçersiz.", 400);
+      const video = parsed.data;
+      const scheduledAtDate = new Date(video.scheduledAt);
+      const rows = await sql`INSERT INTO pr_videos (title, video_url, caption, scheduled_at, created_by) VALUES (${video.title}, ${video.videoUrl}, ${video.caption}, ${scheduledAtDate.toISOString()}, ${access.email}) RETURNING id`;
+      return Response.json({ id: String(rows[0].id) }, { status: 201 });
+    }
+
+    if (resource === "pr-inventory") {
+      const parsed = prInventoryInputSchema.safeParse(body);
+      if (!parsed.success) return jsonError("Eşya bilgileri geçersiz.", 400);
+      const item = parsed.data;
+      const rows = await sql`INSERT INTO pr_inventory (name, description, photo_url, sort_order, created_by) VALUES (${item.name}, ${item.description}, ${item.photoUrl}, ${item.sortOrder}, ${access.email}) RETURNING id`;
+      return Response.json({ id: String(rows[0].id) }, { status: 201 });
+    }
+
+    if (resource === "depot") {
+      const parsed = depotItemInputSchema.safeParse(body);
+      if (!parsed.success) return jsonError("Depo bilgileri geçersiz.", 400);
+      const item = parsed.data;
+      const rows = await sql`INSERT INTO depot_items (name, quantity, unit, note, updated_by) VALUES (${item.name}, ${item.quantity}, ${item.unit}, ${item.note}, ${access.email}) RETURNING id`;
+      return Response.json({ id: String(rows[0].id) }, { status: 201 });
+    }
+
+    if (resource === "mail-campaigns") {
+      const parsed = mailCampaignInputSchema.safeParse(body);
+      if (!parsed.success) {
+        return jsonError(
+          parsed.error.issues[0]?.message ?? "Mail bilgileri geçersiz.",
+          400,
+        );
+      }
+      const campaign = parsed.data;
+      const department = access.canManageContent
+        ? campaign.department
+        : access.department;
+      if (department !== "FINANS" && department !== "IK") {
+        return jsonError("Bu departman mail kampanyası oluşturamaz.", 403);
+      }
+      const sendAtDate = new Date(campaign.sendAt);
+      const rows = await sql`INSERT INTO mail_campaigns (department, subject, body, recipients, send_at, created_by) VALUES (${department}, ${campaign.subject}, ${campaign.body}, ${campaign.recipients}, ${sendAtDate.toISOString()}, ${access.email}) RETURNING id`;
       return Response.json({ id: String(rows[0].id) }, { status: 201 });
     }
 

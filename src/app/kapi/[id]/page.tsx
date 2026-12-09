@@ -57,18 +57,6 @@ export default async function KapiPage({
   const row = rows[0];
   if (!row) notFound();
 
-  if (access.department && row.department !== access.department) {
-    return (
-      <main className="admin-access-page">
-        <section className="admin-access-card">
-          <h1>Bu başvuruya erişim izniniz yok.</h1>
-          <p>Yalnızca kendi departmanınızdaki başvuruları görüntüleyebilirsiniz.</p>
-          <Link className="button button-dark" href="/admin">Panele dön <span aria-hidden="true">↗</span></Link>
-        </section>
-      </main>
-    );
-  }
-
   const department =
     row.department && isApplicationDepartment(row.department)
       ? applicationDepartments[row.department]
