@@ -44,7 +44,9 @@ export function formatDeadline(value: string) {
 export function DepartmentPicker() {
   return (
     <div className="department-grid">
-      {applicationDepartmentIds.map((departmentId) => {
+      {applicationDepartmentIds
+        .filter((departmentId) => departmentId !== "DELEGE")
+        .map((departmentId) => {
         const department = applicationDepartments[departmentId];
         return (
           <Link

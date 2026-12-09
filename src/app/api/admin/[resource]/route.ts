@@ -1,8 +1,9 @@
 import { metric } from "@vercel/functions";
-import { getAdminAccess, isSameOrigin, jsonError } from "@/lib/admin-auth";
+import { getPanelAccess, isSameOrigin, jsonError } from "@/lib/admin-auth";
 import { getSql } from "@/lib/db";
 import {
   announcementInputSchema,
+  memberInputSchema,
   personInputSchema,
   settingsInputSchema,
   sponsorInputSchema,
@@ -19,6 +20,7 @@ const allowedResources = new Set([
   "applications",
   "people",
   "sponsors",
+  "members",
 ]);
 
 function isoDate(value: unknown) {
@@ -60,11 +62,36 @@ export async function GET(request: Request, context: RouteContext) {
   let outcome = "success";
 
   try {
-    const access = await getAdminAccess();
+    const access = await getPanelAccess();
     if (!access.ok) return jsonError(access.message, access.status);
     if (safeResource === "unknown") return jsonError("Bilinmeyen kaynak.", 404);
 
     const sql = getSql();
+    if (resource === "members") {
+      if (!access.canManageContent) {
+        return jsonError("Bu bölüme erişim izniniz yok.", 403);
+      }
+      const rows = await sql`SELECT id, email, role, department, allowed_ips, last_ip, last_seen_at, created_at FROM panel_members ORDER BY created_at ASC`;
+      return Response.json(
+        rows.map((row) => ({
+          id: String(row.id),
+          email: String(row.email),
+          role: String(row.role),
+          department: row.department ? String(row.department) : null,
+          allowedIps: Array.isArray(row.allowed_ips)
+            ? row.allowed_ips.map(String)
+            : [],
+          lastIp: row.last_ip ? String(row.last_ip) : null,
+          lastSeenAt: row.last_seen_at ? isoDate(row.last_seen_at) : null,
+          createdAt: isoDate(row.created_at),
+        })),
+      );
+    }
+
+    if (resource !== "applications" && !access.canManageContent) {
+      return jsonError("Bu bölüme erişim izniniz yok.", 403);
+    }
+
     if (resource === "settings") {
       const rows = await sql`SELECT event_date, venue, instagram_url, application_deadline, application_open, application_policy_url FROM event_settings WHERE id = 1`;
       if (!rows[0]) return jsonError("Etkinlik ayarları bulunamadı.", 404);
@@ -92,9 +119,17 @@ export async function GET(request: Request, context: RouteContext) {
     }
 
     if (resource === "applications") {
+      const scopedDepartment =
+        access.role === "president" || access.role === "member"
+          ? access.department
+          : null;
       const [rows, countRows] = await Promise.all([
-        sql`SELECT id, full_name, email, school_or_workplace, interest_area, motivation, department, department_answers, status, created_at FROM applications ORDER BY created_at DESC`,
-        sql`SELECT count(*)::int AS total FROM applications`,
+        scopedDepartment
+          ? sql`SELECT id, full_name, email, school_or_workplace, interest_area, motivation, department, department_answers, status, reference_photo, created_at FROM applications WHERE department = ${scopedDepartment} ORDER BY created_at DESC`
+          : sql`SELECT id, full_name, email, school_or_workplace, interest_area, motivation, department, department_answers, status, reference_photo, created_at FROM applications ORDER BY created_at DESC`,
+        scopedDepartment
+          ? sql`SELECT count(*)::int AS total FROM applications WHERE department = ${scopedDepartment}`
+          : sql`SELECT count(*)::int AS total FROM applications`,
       ]);
       return Response.json({
         total: Number(countRows[0]?.total ?? 0),
@@ -108,6 +143,7 @@ export async function GET(request: Request, context: RouteContext) {
           interestArea: String(row.interest_area),
           motivation: String(row.motivation),
           status: String(row.status),
+          hasPhoto: Boolean(row.reference_photo),
           createdAt: isoDate(row.created_at),
         })),
       });
@@ -166,13 +202,33 @@ export async function POST(request: Request, context: RouteContext) {
   let outcome = "success";
 
   try {
-    const access = await getAdminAccess();
+    const access = await getPanelAccess();
     if (!access.ok) return jsonError(access.message, access.status);
     if (!isSameOrigin(request)) return jsonError("İstek kaynağı doğrulanamadı.", 403);
     if (safeResource === "unknown") return jsonError("Bilinmeyen kaynak.", 404);
+    if (!access.canManageContent) {
+      return jsonError("Bu işlem için yetkiniz yok.", 403);
+    }
 
     const body: unknown = await request.json().catch(() => null);
     const sql = getSql();
+
+    if (resource === "members") {
+      const parsed = memberInputSchema.safeParse(body);
+      if (!parsed.success) return jsonError("Üye bilgileri geçersiz.", 400);
+      const member = parsed.data;
+      const department =
+        member.role === "admin" ? null : member.department;
+      if (member.role !== "admin" && !department) {
+        return jsonError("Başkan ve üye için departman seçilmelidir.", 400);
+      }
+      try {
+        const rows = await sql`INSERT INTO panel_members (email, role, department, allowed_ips) VALUES (${member.email.toLowerCase()}, ${member.role}, ${department}, ${member.allowedIps}) RETURNING id`;
+        return Response.json({ id: String(rows[0].id) }, { status: 201 });
+      } catch {
+        return jsonError("Bu e-posta zaten kayıtlı.", 409);
+      }
+    }
 
     if (resource === "announcements") {
       const parsed = announcementInputSchema.safeParse(body);
@@ -222,10 +278,13 @@ export async function PATCH(request: Request, context: RouteContext) {
   let outcome = "success";
 
   try {
-    const access = await getAdminAccess();
+    const access = await getPanelAccess();
     if (!access.ok) return jsonError(access.message, access.status);
     if (!isSameOrigin(request)) return jsonError("İstek kaynağı doğrulanamadı.", 403);
     if (resource !== "settings") return jsonError("Kaynak güncellenemez.", 405);
+    if (!access.canManageContent) {
+      return jsonError("Bu işlem için yetkiniz yok.", 403);
+    }
 
     const body: unknown = await request.json().catch(() => null);
     const parsed = settingsInputSchema.safeParse(body);

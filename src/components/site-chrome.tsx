@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const navLinks = [
   { href: "/", label: "Ana sayfa" },
@@ -14,7 +14,20 @@ const navLinks = [
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [adminAllowed, setAdminAllowed] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/panel-access", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return { allowed: false };
+        return (await response.json()) as { allowed?: boolean };
+      })
+      .then((data) => setAdminAllowed(Boolean(data.allowed)))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   return (
     <header className="site-header">
@@ -54,6 +67,15 @@ export function SiteHeader() {
             {link.label}
           </Link>
         ))}
+        {adminAllowed && (
+          <Link
+            className="nav-admin"
+            href="/admin"
+            onClick={() => setMenuOpen(false)}
+          >
+            Admin panel
+          </Link>
+        )}
         <Link
           className="nav-cta"
           href="/basvuru"

@@ -37,8 +37,9 @@ CREATE TABLE IF NOT EXISTS applications (
   interest_area text NOT NULL,
   motivation text NOT NULL,
   department text CONSTRAINT applications_department_check
-    CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'IT', 'FINANS', 'IK')),
+    CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'IT', 'FINANS', 'IK', 'DELEGE')),
   department_answers jsonb NOT NULL DEFAULT '{}'::jsonb,
+  reference_photo text,
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'reviewing', 'accepted', 'rejected')),
   created_at timestamptz NOT NULL DEFAULT now()
@@ -60,7 +61,7 @@ BEGIN
   ) THEN
     ALTER TABLE applications
       ADD CONSTRAINT applications_department_check
-      CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'IT', 'FINANS', 'IK'));
+      CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'IT', 'FINANS', 'IK', 'DELEGE'));
   END IF;
 END $$;
 
@@ -72,6 +73,17 @@ CREATE TABLE IF NOT EXISTS people (
   image_url text NOT NULL DEFAULT '',
   sort_order integer NOT NULL DEFAULT 0,
   visible boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS panel_members (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email text NOT NULL UNIQUE,
+  role text NOT NULL CHECK (role IN ('admin', 'president', 'member')),
+  department text CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'IT', 'FINANS', 'IK')),
+  allowed_ips text[] NOT NULL DEFAULT '{}',
+  last_ip text,
+  last_seen_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 

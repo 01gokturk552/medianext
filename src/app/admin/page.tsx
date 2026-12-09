@@ -2,12 +2,19 @@ import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import AdminPanel from "@/components/admin-panel";
-import { getAdminAccess } from "@/lib/admin-auth";
+import { getPanelAccess } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
+const roleLabels: Record<string, string> = {
+  owner: "Üye Geliştirme Ekibi",
+  admin: "Admin",
+  president: "Departman Başkanı",
+  member: "Departman Üyesi",
+};
+
 export default async function AdminPage() {
-  const access = await getAdminAccess();
+  const access = await getPanelAccess();
 
   if (!access.ok && access.status === 401) {
     redirect("/admin/sign-in");
@@ -32,5 +39,14 @@ export default async function AdminPage() {
     );
   }
 
-  return <AdminPanel email={access.email} />;
+  return (
+    <AdminPanel
+      email={access.email}
+      role={access.role}
+      roleLabel={roleLabels[access.role]}
+      department={access.department}
+      canManageContent={access.canManageContent}
+      canReviewApplications={access.canReviewApplications}
+    />
+  );
 }

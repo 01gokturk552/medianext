@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { SignOutButton } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
+import QRCode from "qrcode";
 import {
   applicationDepartments,
   applicationDepartmentIds,
@@ -31,6 +32,7 @@ type ApplicationRecord = {
   interestArea: string;
   motivation: string;
   status: "pending" | "reviewing" | "accepted" | "rejected";
+  hasPhoto: boolean;
   createdAt: string;
 };
 
@@ -53,6 +55,17 @@ type SponsorRecord = {
   visible: boolean;
 };
 
+type MemberRecord = {
+  id: string;
+  email: string;
+  role: "admin" | "president" | "member";
+  department: string | null;
+  allowedIps: string[];
+  lastIp: string | null;
+  lastSeenAt: string | null;
+  createdAt: string;
+};
+
 type ApplicationData = { total: number; items: ApplicationRecord[] };
 type PanelSection =
   | "settings"
@@ -60,7 +73,20 @@ type PanelSection =
   | "applications"
   | "team"
   | "speakers"
-  | "sponsors";
+  | "sponsors"
+  | "members";
+
+type PanelRole = "owner" | "admin" | "president" | "member";
+
+const allSections: { id: PanelSection; label: string }[] = [
+  { id: "settings", label: "Etkinlik ayarları" },
+  { id: "announcements", label: "Duyurular" },
+  { id: "applications", label: "Ekip başvuruları" },
+  { id: "team", label: "Ekibimiz" },
+  { id: "speakers", label: "Konuşmacılar" },
+  { id: "sponsors", label: "Sponsorlar" },
+  { id: "members", label: "Üyeler & IP" },
+];
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -94,17 +120,28 @@ function localDateTime(value: string) {
   return local.toISOString().slice(0, 16);
 }
 
-const sections: { id: PanelSection; label: string }[] = [
-  { id: "settings", label: "Etkinlik ayarları" },
-  { id: "announcements", label: "Duyurular" },
-  { id: "applications", label: "Ekip başvuruları" },
-  { id: "team", label: "Ekibimiz" },
-  { id: "speakers", label: "Konuşmacılar" },
-  { id: "sponsors", label: "Sponsorlar" },
-];
-
-export default function AdminPanel({ email }: { email: string }) {
-  const [activeSection, setActiveSection] = useState<PanelSection>("settings");
+export default function AdminPanel({
+  email,
+  role,
+  roleLabel,
+  department,
+  canManageContent,
+  canReviewApplications,
+}: {
+  email: string;
+  role: PanelRole;
+  roleLabel: string;
+  department: ApplicationDepartmentId | null;
+  canManageContent: boolean;
+  canReviewApplications: boolean;
+}) {
+  const isScoped = role === "president" || role === "member";
+  const sections = canManageContent
+    ? allSections
+    : allSections.filter((section) => section.id === "applications");
+  const [activeSection, setActiveSection] = useState<PanelSection>(
+    canManageContent ? "settings" : "applications",
+  );
   const [settings, setSettings] = useState<SiteSettings>(defaultSiteSettings);
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
   const [applications, setApplications] = useState<ApplicationData>({
@@ -117,6 +154,12 @@ export default function AdminPanel({ email }: { email: string }) {
   const [team, setTeam] = useState<PersonRecord[]>([]);
   const [speakers, setSpeakers] = useState<PersonRecord[]>([]);
   const [sponsors, setSponsors] = useState<SponsorRecord[]>([]);
+  const [members, setMembers] = useState<MemberRecord[]>([]);
+  const [qrModal, setQrModal] = useState<{
+    name: string;
+    url: string;
+    dataUrl: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -126,27 +169,37 @@ export default function AdminPanel({ email }: { email: string }) {
     setLoading(true);
     setError("");
     try {
-      const [
-        nextSettings,
-        nextAnnouncements,
-        nextApplications,
-        nextTeam,
-        nextSpeakers,
-        nextSponsors,
-      ] = await Promise.all([
-        requestJson<SiteSettings>("/api/admin/settings"),
-        requestJson<AnnouncementRecord[]>("/api/admin/announcements"),
-        requestJson<ApplicationData>("/api/admin/applications"),
-        requestJson<PersonRecord[]>("/api/admin/people?section=team"),
-        requestJson<PersonRecord[]>("/api/admin/people?section=speaker"),
-        requestJson<SponsorRecord[]>("/api/admin/sponsors"),
-      ]);
-      setSettings(nextSettings);
-      setAnnouncements(nextAnnouncements);
-      setApplications(nextApplications);
-      setTeam(nextTeam);
-      setSpeakers(nextSpeakers);
-      setSponsors(nextSponsors);
+      if (canManageContent) {
+        const [
+          nextSettings,
+          nextAnnouncements,
+          nextApplications,
+          nextTeam,
+          nextSpeakers,
+          nextSponsors,
+          nextMembers,
+        ] = await Promise.all([
+          requestJson<SiteSettings>("/api/admin/settings"),
+          requestJson<AnnouncementRecord[]>("/api/admin/announcements"),
+          requestJson<ApplicationData>("/api/admin/applications"),
+          requestJson<PersonRecord[]>("/api/admin/people?section=team"),
+          requestJson<PersonRecord[]>("/api/admin/people?section=speaker"),
+          requestJson<SponsorRecord[]>("/api/admin/sponsors"),
+          requestJson<MemberRecord[]>("/api/admin/members"),
+        ]);
+        setSettings(nextSettings);
+        setAnnouncements(nextAnnouncements);
+        setApplications(nextApplications);
+        setTeam(nextTeam);
+        setSpeakers(nextSpeakers);
+        setSponsors(nextSponsors);
+        setMembers(nextMembers);
+      } else {
+        const nextApplications = await requestJson<ApplicationData>(
+          "/api/admin/applications",
+        );
+        setApplications(nextApplications);
+      }
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Panel yüklenemedi.");
     } finally {
@@ -156,33 +209,54 @@ export default function AdminPanel({ email }: { email: string }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      requestJson<SiteSettings>("/api/admin/settings"),
-      requestJson<AnnouncementRecord[]>("/api/admin/announcements"),
-      requestJson<ApplicationData>("/api/admin/applications"),
-      requestJson<PersonRecord[]>("/api/admin/people?section=team"),
-      requestJson<PersonRecord[]>("/api/admin/people?section=speaker"),
-      requestJson<SponsorRecord[]>("/api/admin/sponsors"),
-    ])
-      .then(([nextSettings, nextAnnouncements, nextApplications, nextTeam, nextSpeakers, nextSponsors]) => {
-        if (!active) return;
-        setSettings(nextSettings);
-        setAnnouncements(nextAnnouncements);
-        setApplications(nextApplications);
-        setTeam(nextTeam);
-        setSpeakers(nextSpeakers);
-        setSponsors(nextSponsors);
-      })
-      .catch((loadError: unknown) => {
-        if (active) setError(loadError instanceof Error ? loadError.message : "Panel yüklenemedi.");
-      })
-      .finally(() => {
+    const load = async () => {
+      try {
+        if (canManageContent) {
+          const [
+            nextSettings,
+            nextAnnouncements,
+            nextApplications,
+            nextTeam,
+            nextSpeakers,
+            nextSponsors,
+            nextMembers,
+          ] = await Promise.all([
+            requestJson<SiteSettings>("/api/admin/settings"),
+            requestJson<AnnouncementRecord[]>("/api/admin/announcements"),
+            requestJson<ApplicationData>("/api/admin/applications"),
+            requestJson<PersonRecord[]>("/api/admin/people?section=team"),
+            requestJson<PersonRecord[]>("/api/admin/people?section=speaker"),
+            requestJson<SponsorRecord[]>("/api/admin/sponsors"),
+            requestJson<MemberRecord[]>("/api/admin/members"),
+          ]);
+          if (!active) return;
+          setSettings(nextSettings);
+          setAnnouncements(nextAnnouncements);
+          setApplications(nextApplications);
+          setTeam(nextTeam);
+          setSpeakers(nextSpeakers);
+          setSponsors(nextSponsors);
+          setMembers(nextMembers);
+        } else {
+          const nextApplications = await requestJson<ApplicationData>(
+            "/api/admin/applications",
+          );
+          if (!active) return;
+          setApplications(nextApplications);
+        }
+      } catch (loadError) {
+        if (active) {
+          setError(loadError instanceof Error ? loadError.message : "Panel yüklenemedi.");
+        }
+      } finally {
         if (active) setLoading(false);
-      });
-
+      }
+    };
+    void load();
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function runAction(action: () => Promise<void>, successMessage: string) {
@@ -264,6 +338,20 @@ export default function AdminPanel({ email }: { email: string }) {
     }, "Başvuru durumu güncellendi.");
   }
 
+  async function showApplicationQr(item: ApplicationRecord) {
+    const url = `${window.location.origin}/kapi/${item.id}`;
+    try {
+      const dataUrl = await QRCode.toDataURL(url, {
+        width: 320,
+        margin: 1,
+        color: { dark: "#111010", light: "#ffffff" },
+      });
+      setQrModal({ name: item.fullName, url, dataUrl });
+    } catch {
+      setError("QR kodu oluşturulamadı.");
+    }
+  }
+
   async function savePerson(
     event: FormEvent<HTMLFormElement>,
     section: "team" | "speaker",
@@ -310,12 +398,42 @@ export default function AdminPanel({ email }: { email: string }) {
     }, "Sponsor eklendi.");
   }
 
+  async function saveMember(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const memberRole = String(values.get("role") ?? "member");
+    const memberDepartment = String(values.get("department") ?? "");
+    const allowedIps = String(values.get("allowedIps") ?? "")
+      .split(/[\s,;]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const member = {
+      email: String(values.get("email") ?? ""),
+      role: memberRole,
+      department:
+        memberRole === "admin" || !memberDepartment ? null : memberDepartment,
+      allowedIps,
+    };
+
+    await runAction(async () => {
+      await requestJson("/api/admin/members", {
+        method: "POST",
+        body: JSON.stringify(member),
+      });
+      form.reset();
+    }, "Panel üyesi eklendi.");
+  }
+
   const records = activeSection === "team" ? team : speakers;
   const recordSection = activeSection === "team" ? "team" : "speaker";
+  const effectiveDepartmentFilter = isScoped
+    ? (department ?? "all")
+    : applicationDepartmentFilter;
   const filteredApplications = applications.items.filter(
     (application) =>
-      applicationDepartmentFilter === "all" ||
-      application.department === applicationDepartmentFilter,
+      effectiveDepartmentFilter === "all" ||
+      application.department === effectiveDepartmentFilter,
   );
 
   return (
@@ -325,12 +443,38 @@ export default function AdminPanel({ email }: { email: string }) {
           <Image className="brand-logo" src="/medianext-logo.png" alt="MediaNext Zirvesi" width={768} height={768} />
         </Link>
         <div className="admin-user">
+          <span className="admin-role-badge">{roleLabel}</span>
           <span>{email}</span>
           <SignOutButton redirectUrl="/admin/sign-in">
             <button type="button" className="admin-signout">Çıkış yap</button>
           </SignOutButton>
         </div>
       </header>
+
+      {qrModal && (
+        <div
+          className="qr-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setQrModal(null)}
+        >
+          <div className="qr-modal" onClick={(event) => event.stopPropagation()}>
+            <button
+              type="button"
+              className="qr-modal-close"
+              aria-label="Kapat"
+              onClick={() => setQrModal(null)}
+            >
+              ✕
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={qrModal.dataUrl} alt={`${qrModal.name} giriş QR kodu`} />
+            <strong>{qrModal.name}</strong>
+            <small>{qrModal.url}</small>
+            <p>Katılımcı bu kodu girişte personel okutmalıdır.</p>
+          </div>
+        </div>
+      )}
 
       <div className="admin-layout">
         <aside className="admin-sidebar">
@@ -373,7 +517,7 @@ export default function AdminPanel({ email }: { email: string }) {
           {notice && <p className="admin-alert success" role="status">{notice}</p>}
           {loading && <p className="admin-loading">İçerikler yükleniyor…</p>}
 
-          {!loading && activeSection === "settings" && (
+          {!loading && activeSection === "settings" && canManageContent && (
             <form className="admin-form settings-form" onSubmit={saveSettings}>
               <label>
                 Zirve tarihi
@@ -408,7 +552,7 @@ export default function AdminPanel({ email }: { email: string }) {
             </form>
           )}
 
-          {!loading && activeSection === "announcements" && (
+          {!loading && activeSection === "announcements" && canManageContent && (
             <div className="admin-stack">
               <form className="admin-form" onSubmit={saveAnnouncement}>
                 <h3>Yeni duyuru</h3>
@@ -438,36 +582,38 @@ export default function AdminPanel({ email }: { email: string }) {
           {!loading && activeSection === "applications" && (
             <div className="admin-stack">
               <div className="application-total-card">
-                <span>TOPLAM EKİP BAŞVURUSU</span>
+                <span>{isScoped && department ? `${department} BAŞVURULARI` : "TOPLAM EKİP BAŞVURUSU"}</span>
                 <strong>{applications.total}</strong>
-                <small>Sayaç her yeni başvuruda otomatik artar.</small>
+                <small>{isScoped ? "Yalnızca kendi departmanınızın başvuruları listelenir." : "Sayaç her yeni başvuruda otomatik artar."}</small>
               </div>
               <div className="admin-record-list">
                 <div className="application-list-heading">
                   <h3>Başvurular ({filteredApplications.length})</h3>
-                  <label>
-                    Departmana göre filtrele
-                    <select
-                      value={applicationDepartmentFilter}
-                      onChange={(event) => {
-                        const value = event.target.value;
-                        setApplicationDepartmentFilter(
-                          value === "all"
-                            ? "all"
-                            : isApplicationDepartment(value)
-                              ? value
-                              : "all",
-                        );
-                      }}
-                    >
-                      <option value="all">Tüm departmanlar</option>
-                      {applicationDepartmentIds.map((departmentId) => (
-                        <option key={departmentId} value={departmentId}>
-                          {departmentId} · {applicationDepartments[departmentId].name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  {!isScoped && (
+                    <label>
+                      Departmana göre filtrele
+                      <select
+                        value={applicationDepartmentFilter}
+                        onChange={(event) => {
+                          const value = event.target.value;
+                          setApplicationDepartmentFilter(
+                            value === "all"
+                              ? "all"
+                              : isApplicationDepartment(value)
+                                ? value
+                                : "all",
+                          );
+                        }}
+                      >
+                        <option value="all">Tüm departmanlar</option>
+                        {applicationDepartmentIds.map((departmentId) => (
+                          <option key={departmentId} value={departmentId}>
+                            {departmentId} · {applicationDepartments[departmentId].name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                 </div>
                 {filteredApplications.length === 0 && (
                   <p>
@@ -477,7 +623,7 @@ export default function AdminPanel({ email }: { email: string }) {
                   </p>
                 )}
                 {filteredApplications.map((item) => {
-                  const department = item.department
+                  const departmentInfo = item.department
                     ? applicationDepartments[item.department]
                     : null;
 
@@ -486,15 +632,16 @@ export default function AdminPanel({ email }: { email: string }) {
                     <div className="application-record-main">
                       <h4>{item.fullName}</h4>
                       <p className="application-department-label">
-                        {department
-                          ? `${item.department} · ${department.name}`
+                        {departmentInfo
+                          ? `${item.department} · ${departmentInfo.name}`
                           : `Önceki form · ${item.interestArea}`}
+                        {item.hasPhoto && <span className="photo-badge"> · REFERANS FOTOĞRAF VAR</span>}
                       </p>
                       <p><a href={`mailto:${item.email}`}>{item.email}</a> · {item.schoolOrWorkplace}</p>
                       <p><strong>Motivasyon:</strong> {item.motivation}</p>
-                      {department && (
+                      {departmentInfo && (
                         <dl className="application-department-answers">
-                          {department.fields.map((field) => {
+                          {departmentInfo.fields.map((field) => {
                             const answer = item.departmentAnswers[field.key];
                             if (!answer) return null;
                             return (
@@ -508,15 +655,33 @@ export default function AdminPanel({ email }: { email: string }) {
                       )}
                       <small>{new Date(item.createdAt).toLocaleString("tr-TR")}</small>
                     </div>
-                    <label className="application-status">
-                      Durum
-                      <select value={item.status} onChange={(event) => void updateApplicationStatus(item.id, event.target.value as ApplicationRecord["status"])}>
-                        <option value="pending">Yeni</option>
-                        <option value="reviewing">İnceleniyor</option>
-                        <option value="accepted">Kabul</option>
-                        <option value="rejected">Olumsuz</option>
-                      </select>
-                    </label>
+                    <div className="application-record-side">
+                      <button
+                        type="button"
+                        className="admin-record-action-btn"
+                        onClick={() => void showApplicationQr(item)}
+                      >
+                        QR kod
+                      </button>
+                      <Link className="admin-record-action-btn" href={`/kapi/${item.id}`}>
+                        Doğrula ↗
+                      </Link>
+                      {canReviewApplications || canManageContent ? (
+                        <label className="application-status">
+                          Durum
+                          <select value={item.status} onChange={(event) => void updateApplicationStatus(item.id, event.target.value as ApplicationRecord["status"])}>
+                            <option value="pending">Yeni</option>
+                            <option value="reviewing">İnceleniyor</option>
+                            <option value="accepted">Kabul</option>
+                            <option value="rejected">Olumsuz</option>
+                          </select>
+                        </label>
+                      ) : (
+                        <span className="application-status-readonly">
+                          {item.status === "pending" ? "Yeni" : item.status === "reviewing" ? "İnceleniyor" : item.status === "accepted" ? "Kabul" : "Olumsuz"}
+                        </span>
+                      )}
+                    </div>
                   </article>
                   );
                 })}
@@ -524,32 +689,26 @@ export default function AdminPanel({ email }: { email: string }) {
             </div>
           )}
 
-          {!loading && (activeSection === "team" || activeSection === "speakers") && (
+          {!loading && (activeSection === "team" || activeSection === "speakers") && canManageContent && (
             <div className="admin-stack">
-              <form className="admin-form" onSubmit={(event) => void savePerson(event, recordSection)}>
-                <h3>{activeSection === "team" ? "Ekip üyesi ekle" : "Konuşmacı ekle"}</h3>
+              <form className="admin-form" onSubmit={(event) => savePerson(event, recordSection)}>
+                <h3>{recordSection === "team" ? "Yeni ekip üyesi" : "Yeni konuşmacı"}</h3>
                 <label>Ad soyad<input name="name" required minLength={2} maxLength={100} /></label>
-                <label>Görev / unvan<input name="title" required minLength={2} maxLength={120} /></label>
-                <label>Fotoğraf URL’si (isteğe bağlı)<input name="imageUrl" type="url" /></label>
-                <label>Sıra<input name="sortOrder" type="number" min={0} max={1000} defaultValue={0} /></label>
-                <label className="admin-checkbox"><input name="visible" type="checkbox" defaultChecked /> Sitede göster</label>
-                <button className="button button-dark" type="submit" disabled={saving}>Ekle <span aria-hidden="true">↗</span></button>
+                <label>Ünvan / görev<input name="title" required minLength={2} maxLength={120} /></label>
+                <label>Görsel URL<input name="imageUrl" type="url" placeholder="https://..." /></label>
+                <label>Sıra<input name="sortOrder" type="number" min={0} max={1000} defaultValue={records.length} /></label>
+                <label className="admin-checkbox"><input name="visible" type="checkbox" defaultChecked /> Sitede görünür</label>
+                <button className="button button-dark" type="submit" disabled={saving}>{recordSection === "team" ? "Ekip üyesi ekle" : "Konuşmacı ekle"} <span aria-hidden="true">↗</span></button>
               </form>
               <div className="admin-record-list">
-                <h3>{activeSection === "team" ? "Ekip üyeleri" : "Konuşmacılar"} ({records.length})</h3>
+                <h3>Mevcut {recordSection === "team" ? "ekip üyeleri" : "konuşmacılar"} ({records.length})</h3>
                 {records.length === 0 && <p>Henüz kayıt eklenmedi.</p>}
-                {records.map((person) => (
-                  <article className="admin-record" key={person.id}>
-                    <div>
-                      <h4>{person.name}</h4>
-                      <p>{person.title}</p>
-                      <small>{person.visible ? "Sitede yayında" : "Gizli"}</small>
-                    </div>
+                {records.map((item) => (
+                  <article className="admin-record" key={item.id}>
+                    <div><h4>{item.name}</h4><p>{item.title}</p><small>{item.imageUrl || "Görsel yok"}</small></div>
                     <div className="admin-record-actions">
-                      <button type="button" onClick={() => void requestJson(`/api/admin/people/${person.id}`, { method: "PATCH", body: JSON.stringify({ ...person, visible: !person.visible }) }).then(loadPanel).catch((actionError: Error) => setError(actionError.message))}>
-                        {person.visible ? "Gizle" : "Yayınla"}
-                      </button>
-                      <button type="button" className="danger-link" onClick={() => void deleteRecord("people", person.id)}>Sil</button>
+                      <button type="button" onClick={() => void updatePerson(item, { visible: !item.visible })}>{item.visible ? "Gizle" : "Göster"}</button>
+                      <button type="button" className="danger-link" onClick={() => void deleteRecord("people", item.id)}>Sil</button>
                     </div>
                   </article>
                 ))}
@@ -557,28 +716,87 @@ export default function AdminPanel({ email }: { email: string }) {
             </div>
           )}
 
-          {!loading && activeSection === "sponsors" && (
+          {!loading && activeSection === "sponsors" && canManageContent && (
             <div className="admin-stack">
               <form className="admin-form" onSubmit={saveSponsor}>
-                <h3>Sponsor ekle</h3>
+                <h3>Yeni sponsor</h3>
                 <label>Marka adı<input name="name" required minLength={2} maxLength={100} /></label>
-                <label>Logo URL’si (isteğe bağlı)<input name="logoUrl" type="url" /></label>
-                <label>Web sitesi (isteğe bağlı)<input name="websiteUrl" type="url" /></label>
-                <label>Sıra<input name="sortOrder" type="number" min={0} max={1000} defaultValue={0} /></label>
-                <label className="admin-checkbox"><input name="visible" type="checkbox" defaultChecked /> Sitede göster</label>
+                <label>Logo URL<input name="logoUrl" type="url" placeholder="https://..." /></label>
+                <label>Web sitesi<input name="websiteUrl" type="url" placeholder="https://..." /></label>
+                <label>Sıra<input name="sortOrder" type="number" min={0} max={1000} defaultValue={sponsors.length} /></label>
+                <label className="admin-checkbox"><input name="visible" type="checkbox" defaultChecked /> Sitede görünür</label>
                 <button className="button button-dark" type="submit" disabled={saving}>Sponsor ekle <span aria-hidden="true">↗</span></button>
               </form>
               <div className="admin-record-list">
-                <h3>Sponsorlar ({sponsors.length})</h3>
+                <h3>Mevcut sponsorlar ({sponsors.length})</h3>
                 {sponsors.length === 0 && <p>Henüz sponsor eklenmedi.</p>}
-                {sponsors.map((sponsor) => (
-                  <article className="admin-record" key={sponsor.id}>
-                    <div><h4>{sponsor.name}</h4><small>{sponsor.visible ? "Sitede yayında" : "Gizli"}</small></div>
+                {sponsors.map((item) => (
+                  <article className="admin-record" key={item.id}>
+                    <div><h4>{item.name}</h4><p>{item.websiteUrl || "Web sitesi yok"}</p><small>{item.logoUrl || "Logo yok"}</small></div>
                     <div className="admin-record-actions">
-                      <button type="button" onClick={() => void requestJson(`/api/admin/sponsors/${sponsor.id}`, { method: "PATCH", body: JSON.stringify({ ...sponsor, visible: !sponsor.visible }) }).then(loadPanel).catch((actionError: Error) => setError(actionError.message))}>
-                        {sponsor.visible ? "Gizle" : "Yayınla"}
-                      </button>
-                      <button type="button" className="danger-link" onClick={() => void deleteRecord("sponsors", sponsor.id)}>Sil</button>
+                      <button type="button" onClick={() => void updateSponsor(item, { visible: !item.visible })}>{item.visible ? "Gizle" : "Göster"}</button>
+                      <button type="button" className="danger-link" onClick={() => void deleteRecord("sponsors", item.id)}>Sil</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!loading && activeSection === "members" && canManageContent && (
+            <div className="admin-stack">
+              <form className="admin-form" onSubmit={saveMember}>
+                <h3>Yeni panel üyesi</h3>
+                <label>E-posta<input name="email" type="email" required maxLength={254} /></label>
+                <label>
+                  Rol
+                  <select name="role" defaultValue="member">
+                    <option value="admin">Admin (tüm bölümler)</option>
+                    <option value="president">Departman başkanı</option>
+                    <option value="member">Departman üyesi</option>
+                  </select>
+                </label>
+                <label>
+                  Departman
+                  <select name="department" defaultValue="">
+                    <option value="">Seçiniz</option>
+                    {applicationDepartmentIds
+                      .filter((id) => id !== "DELEGE")
+                      .map((departmentId) => (
+                        <option key={departmentId} value={departmentId}>
+                          {departmentId} · {applicationDepartments[departmentId].name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label className="form-wide">
+                  İzin verilen IP adresleri (opsiyonel, virgül/boşluk ile ayrılmış)
+                  <input name="allowedIps" placeholder="85.34.10.2, 78.190.44.1" />
+                </label>
+                <p className="admin-form-note">
+                  IP listesi boş bırakılırsa üye her IP adresinden giriş yapabilir. IP girilirse yalnızca o adreslerden erişim verilir.
+                </p>
+                <button className="button button-dark" type="submit" disabled={saving}>Üye ekle <span aria-hidden="true">↗</span></button>
+              </form>
+              <div className="admin-record-list">
+                <h3>Panel üyeleri ({members.length})</h3>
+                {members.length === 0 && <p>Henüz panel üyesi eklenmedi.</p>}
+                {members.map((item) => (
+                  <article className="admin-record" key={item.id}>
+                    <div>
+                      <h4>{item.email}</h4>
+                      <p>
+                        {item.role === "admin" ? "Admin" : item.role === "president" ? "Başkan" : "Üye"}
+                        {item.department ? ` · ${item.department}` : ""}
+                      </p>
+                      <small>
+                        IP kısıtı: {item.allowedIps.length > 0 ? item.allowedIps.join(", ") : "Yok (her IP)"}
+                        {item.lastIp ? ` · Son IP: ${item.lastIp}` : ""}
+                        {item.lastSeenAt ? ` · Son görülme: ${new Date(item.lastSeenAt).toLocaleString("tr-TR")}` : ""}
+                      </small>
+                    </div>
+                    <div className="admin-record-actions">
+                      <button type="button" className="danger-link" onClick={() => void deleteRecord("members", item.id)}>Sil</button>
                     </div>
                   </article>
                 ))}
@@ -589,4 +807,22 @@ export default function AdminPanel({ email }: { email: string }) {
       </div>
     </main>
   );
+
+  async function updatePerson(item: PersonRecord, patch: Partial<PersonRecord>) {
+    await runAction(async () => {
+      await requestJson(`/api/admin/people/${item.id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+    }, "Kayıt güncellendi.");
+  }
+
+  async function updateSponsor(item: SponsorRecord, patch: Partial<SponsorRecord>) {
+    await runAction(async () => {
+      await requestJson(`/api/admin/sponsors/${item.id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+    }, "Kayıt güncellendi.");
+  }
 }

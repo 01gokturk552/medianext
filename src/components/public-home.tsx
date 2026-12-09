@@ -8,73 +8,56 @@ import {
   scrollCarousel,
 } from "@/components/people-carousel";
 import { usePublicSiteData } from "@/components/use-public-site";
+import type { PublicSiteData } from "@/lib/content-types";
 
-const instagramPosts = [
-  { code: "Dgp7o6XieFh", url: "https://www.instagram.com/p/Dgp7o6XieFh/" },
-  { code: "Dgp7lZsCe2s", url: "https://www.instagram.com/p/Dgp7lZsCe2s/" },
-  { code: "Dgp7gVMi-dD", url: "https://www.instagram.com/p/Dgp7gVMi-dD/" },
-];
-
-function InstagramPhone({ profileUrl }: { profileUrl: string }) {
+function AnnouncementsPanel({
+  announcements,
+  siteError,
+}: {
+  announcements: PublicSiteData["announcements"];
+  siteError: string;
+}) {
   return (
-    <>
-      <aside className="phone-stage" aria-label="MediaNext Instagram gönderileri">
-        <div className="phone-glow" aria-hidden="true" />
-        <div className="iphone">
-          <div className="iphone-screen">
-            <div className="dynamic-island" aria-hidden="true" />
-            <div className="phone-status-bar">
-              <span>9:41</span><span aria-hidden="true">● ▮ ▰</span>
-            </div>
-            <div className="instagram-profile-header">
-              <span className="instagram-avatar" aria-hidden="true">M</span>
-              <div className="instagram-profile-copy">
-                <strong>medianext.zirve</strong>
-                <small>MediaNext Zirvesi · Bağcılar</small>
-              </div>
-              <a
-                className="instagram-profile-link"
-                href={profileUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Profil ↗
-              </a>
-            </div>
-            <div className="instagram-grid">
-              {instagramPosts.map((post) => (
-                <a
-                  className="instagram-cell"
-                  key={post.code}
-                  href={post.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="MediaNext Instagram gönderisi"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`https://www.instagram.com/p/${post.code}/media/?size=m`}
-                    alt="MediaNext Instagram gönderisi"
-                    loading="lazy"
-                  />
-                </a>
-              ))}
-            </div>
-            <a
-              className="instagram-all-posts"
-              href={profileUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Instagram’da tüm gönderileri gör ↗
-            </a>
-          </div>
+    <section
+      className="hero-announcements hero-announcements-side"
+      id="duyurular"
+      aria-labelledby="announcements-title"
+    >
+      <div className="hero-announcements-heading">
+        <div>
+          <p className="eyebrow">MEDIANEXT’TEN</p>
+          <h2 id="announcements-title">
+            Duyurular<span>.</span>
+          </h2>
         </div>
-        <p className="phone-caption">
-          <span className="live-dot" /> @medianext.zirve · CANLI INSTAGRAM
+        <span className="announcement-count">
+          {String(announcements.length).padStart(2, "0")}
+        </span>
+      </div>
+      {siteError ? (
+        <p className="announcement-empty" role="status">
+          {siteError}
         </p>
-      </aside>
-    </>
+      ) : announcements.length === 0 ? (
+        <p className="announcement-empty">
+          Yeni duyurular burada paylaşılacak.
+        </p>
+      ) : (
+        <div className="announcement-list">
+          {announcements.slice(0, 6).map((announcement) => (
+            <article className="announcement-item" key={announcement.id}>
+              <time dateTime={announcement.createdAt}>
+                {new Date(announcement.createdAt).toLocaleDateString("tr-TR")}
+              </time>
+              <div>
+                <h3>{announcement.title}</h3>
+                <p>{announcement.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -116,48 +99,6 @@ export default function PublicHome() {
                   <strong>{site.settings.venue}</strong>
                 </div>
               </div>
-              <section
-                className="hero-announcements"
-                id="duyurular"
-                aria-labelledby="announcements-title"
-              >
-                <div className="hero-announcements-heading">
-                  <div>
-                    <p className="eyebrow">MEDIANEXT’TEN</p>
-                    <h2 id="announcements-title">
-                      Duyurular<span>.</span>
-                    </h2>
-                  </div>
-                  <span className="announcement-count">
-                    {String(site.announcements.length).padStart(2, "0")}
-                  </span>
-                </div>
-                {siteError ? (
-                  <p className="announcement-empty" role="status">
-                    {siteError}
-                  </p>
-                ) : site.announcements.length === 0 ? (
-                  <p className="announcement-empty">
-                    Yeni duyurular burada paylaşılacak.
-                  </p>
-                ) : (
-                  <div className="announcement-list">
-                    {site.announcements.slice(0, 3).map((announcement) => (
-                      <article className="announcement-item" key={announcement.id}>
-                        <time dateTime={announcement.createdAt}>
-                          {new Date(announcement.createdAt).toLocaleDateString(
-                            "tr-TR",
-                          )}
-                        </time>
-                        <div>
-                          <h3>{announcement.title}</h3>
-                          <p>{announcement.body}</p>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </section>
               <div className="hero-actions">
                 <Link className="button button-dark" href="/basvuru">
                   Ekibe başvur <span aria-hidden="true">↘</span>
@@ -167,7 +108,10 @@ export default function PublicHome() {
                 </Link>
               </div>
             </div>
-            <InstagramPhone profileUrl={site.settings.instagramUrl} />
+            <AnnouncementsPanel
+              announcements={site.announcements}
+              siteError={siteError}
+            />
           </div>
           <div className="hero-footer">
             <span className="event-fact">

@@ -1,9 +1,10 @@
 .home-hero { min-height: 0; padding-top: 24px; }
 .home-hero-main {
   min-height: 0;
-  grid-template-columns: minmax(0, 1.12fr) minmax(300px, .78fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, .85fr);
   gap: 5%;
   padding: 36px 0 45px;
+  align-items: start;
 }
 .home-hero-copy { padding: 14px 0 0; }
 .event-details { display: grid; grid-template-columns: .75fr 1.25fr; gap: 16px; max-width: 650px; margin: 24px 0 28px; }
@@ -24,29 +25,18 @@
 .announcement-item p { margin: 0; color: #aaa4a5; font-size: 10px; line-height: 1.65; }
 .home-hero .hero-actions { margin-top: 20px; }
 
-.phone-stage { width: min(100%, 340px); position: relative; justify-self: end; padding: 8px 0 26px; }
-.phone-glow { position: absolute; inset: 12% -12% 9%; z-index: 0; background: radial-gradient(ellipse, rgba(201, 22, 43, .2), transparent 68%); pointer-events: none; }
-.iphone { width: 100%; max-width: 300px; position: relative; z-index: 1; margin: 0 auto; padding: 8px; border: 1px solid #6b6768; border-radius: 48px; background: linear-gradient(135deg, #555152, #161415 30%, #484445 70%, #151314); box-shadow: 0 28px 80px rgba(0,0,0,.62), inset 0 0 0 2px #090808; transform: rotate(2.5deg); }
-.iphone-screen { height: 620px; position: relative; overflow-x: hidden; overflow-y: auto; border-radius: 40px; color: #171515; background: #faf9f8; scrollbar-width: none; }
-.iphone-screen::-webkit-scrollbar { display: none; }
-.dynamic-island { width: 96px; height: 26px; position: absolute; z-index: 3; top: 9px; left: 50%; transform: translateX(-50%); border-radius: 22px; background: #050505; }
-.phone-status-bar { height: 40px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font: 9px var(--font); font-weight: 800; }
-.phone-status-bar > span:last-child { padding-right: 1px; letter-spacing: -2px; }
-.instagram-profile-header { position: sticky; top: 0; z-index: 2; height: 58px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid #e8e5e5; background: rgba(250,249,248,.96); backdrop-filter: blur(6px); }
-.instagram-avatar { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--red), #7a1220); font: 800 15px var(--font); }
-.instagram-profile-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.instagram-profile-copy strong { font-size: 12px; letter-spacing: -.02em; }
-.instagram-profile-copy small { overflow: hidden; color: #8a8585; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.instagram-profile-link { flex: 0 0 auto; color: #68518c; font-size: 9px; font-weight: 700; }
-.instagram-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #efefef; }
-.instagram-cell { display: block; aspect-ratio: 1; overflow: hidden; background: #ddd; }
-.instagram-cell img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .25s ease; }
-.instagram-cell:hover img { transform: scale(1.06); }
-.instagram-all-posts { display: block; padding: 12px; color: #68518c; text-align: center; background: #faf9f8; font-size: 9px; font-weight: 700; }
-.phone-caption { position: absolute; z-index: 2; right: 0; bottom: 0; margin: 0; color: var(--muted); font: 9px var(--mono); letter-spacing: .05em; }
-.phone-caption .live-dot { width: 6px; height: 6px; margin-right: 5px; }
+.hero-announcements-side { max-width: none; margin: 0; padding: 22px 24px; border: 1px solid var(--line); background: #100e0f; }
 .hero-venue-fact { max-width: 490px; }
 .hero-venue-fact strong { max-width: 350px; line-height: 1.5; }
+
+.application-type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-top: 29px; border-top: 1px solid var(--line); }
+.application-type-card { min-height: 255px; position: relative; display: flex; flex-direction: column; padding: 24px 28px; overflow: hidden; border: 1px solid var(--line); color: var(--white); background: var(--ink); transition: transform .2s ease, border-color .2s ease; }
+.application-type-card:hover { transform: translateY(-3px); border-color: var(--red); }
+.application-type-card .application-number { color: #a4a4a0; }
+.application-type-card h3 { margin: 38px 0 9px; font-size: 26px; letter-spacing: -.06em; }
+.application-type-card p { max-width: 360px; margin-bottom: 20px; color: #b6b6b2; font-size: 11px; line-height: 1.75; }
+.application-type-card .card-link { margin-top: auto; font-size: 10px; font-weight: 700; }
+.application-type-card .card-link span { margin-left: 10px; color: var(--red); }
 
 .applications-heading { align-items: end; }
 .application-date { max-width: 280px; display: flex; flex-direction: column; gap: 8px; margin: 0 2% 5px 20px; padding: 15px 18px; border-left: 2px solid var(--red); background: #100e0f; }
@@ -170,9 +160,7 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
 .admin-signin-page { align-content: center; gap: 22px; }
 
 @media (max-width: 800px) {
-  .home-hero-main { grid-template-columns: minmax(0, 1fr) minmax(250px, .78fr); gap: 4%; }
-  .phone-stage { width: min(100%, 320px); }
-  .iphone-screen { height: 580px; }
+  .home-hero-main { grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); gap: 4%; }
   .department-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .admin-layout { grid-template-columns: 195px minmax(0, 1fr); }
   .admin-sidebar { padding-left: 20px; }
@@ -191,8 +179,6 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
   .announcement-item h3 { font-size: 11px; }
   .announcement-item p { font-size: 9px; }
   .home-hero .hero-actions { flex-wrap: wrap; }
-  .phone-stage { width: min(100%, 290px); justify-self: center; }
-  .iphone-screen { height: 540px; }
   .hero-venue-fact { display: none; }
   .applications-heading { display: block; }
   .application-date { max-width: none; margin: 20px 0 0; }
@@ -207,6 +193,12 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
   .page-heading-copy { margin: 19px 0 0; max-width: 360px; }
   .contact-grid { grid-template-columns: 1fr; }
   .department-grid { grid-template-columns: 1fr; }
+  .application-type-grid { grid-template-columns: 1fr; }
+  .application-type-card { min-height: 200px; }
+  .application-record-side { align-items: stretch; }
+  .application-status-readonly { width: 100%; text-align: left; }
+  .kapi-card { width: calc(100% - 32px); padding: 22px 18px; }
+  .kapi-details > div { grid-template-columns: 1fr; gap: 4px; }
   .admin-topbar { min-height: 67px; padding: 0 5%; }
   .admin-topbar .brand-logo { width: 58px; height: 58px; }
   .admin-user { gap: 8px; font-size: 9px; }
@@ -227,4 +219,42 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
   .application-list-heading { align-items: stretch; flex-direction: column; }
   .application-list-heading label { max-width: none; }
   .admin-access-card { padding: 24px; }
+
+.admin-role-badge { padding: 5px 10px; border: 1px solid var(--red); color: #f27b86; font: 9px var(--mono); letter-spacing: .06em; }
+.application-record-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.admin-record-action-btn { padding: 9px 12px; border: 1px solid #504748; color: var(--white); background: transparent; cursor: pointer; font-size: 10px; text-decoration: none; display: inline-block; }
+.admin-record-action-btn:hover { border-color: var(--red); }
+.photo-badge { color: #93d5aa; }
+.application-status-readonly { width: 140px; flex: 0 0 140px; display: grid; align-content: center; color: var(--muted); font-size: 9px; text-align: right; }
+.qr-modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.72); backdrop-filter: blur(4px); }
+.qr-modal { position: relative; width: min(100%, 340px); display: grid; justify-items: center; gap: 10px; padding: 30px 24px; border: 1px solid var(--line); background: #100e0f; text-align: center; }
+.qr-modal img { width: 220px; height: 220px; background: #fff; padding: 8px; }
+.qr-modal strong { font-size: 15px; }
+.qr-modal small { color: var(--muted); font-size: 9px; overflow-wrap: anywhere; }
+.qr-modal p { margin: 0; color: #b7b1b2; font-size: 10px; line-height: 1.6; }
+.qr-modal-close { position: absolute; top: 10px; right: 12px; border: 0; color: var(--muted); background: transparent; font-size: 15px; cursor: pointer; }
+.qr-modal-close:hover { color: var(--white); }
+
+.kapi-page { min-height: 100vh; color: var(--white); background: #080707; }
+.kapi-header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 4.5%; border-bottom: 1px solid var(--line); }
+.kapi-header .brand-logo { width: 56px; height: 56px; }
+.kapi-card { width: min(100% - 40px, 720px); margin: 40px auto 80px; padding: 30px; border: 1px solid var(--line); background: #100e0f; }
+.kapi-card h1 { margin: 8px 0 12px; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.06em; }
+.kapi-status { display: inline-block; margin: 0 0 22px; padding: 6px 12px; border: 1px solid var(--line); font: 10px var(--mono); letter-spacing: .08em; }
+.kapi-status-accepted { color: #93d5aa; border-color: #315941; }
+.kapi-status-rejected { color: #f27b86; border-color: #76323a; }
+.kapi-status-pending, .kapi-status-reviewing { color: #e4a4ab; border-color: #8d2937; }
+.kapi-details { display: grid; gap: 12px; margin: 0 0 22px; }
+.kapi-details > div { display: grid; grid-template-columns: 200px 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid #282223; }
+.kapi-details dt { color: var(--muted); font: 9px/1.7 var(--mono); letter-spacing: .05em; }
+.kapi-details dd { margin: 0; color: #e6e1e1; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.kapi-details a { text-decoration: underline; text-underline-offset: 3px; }
+.kapi-motivation { padding: 16px 0; border-top: 1px solid var(--line); }
+.kapi-motivation h3 { margin: 0 0 8px; font-size: 13px; }
+.kapi-motivation p { margin: 0; color: #b7b1b2; font-size: 12px; line-height: 1.8; white-space: pre-wrap; }
+.photo-capture { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.photo-capture h3 { margin: 0 0 12px; font-size: 13px; }
+.photo-video, .photo-preview { width: min(100%, 320px); aspect-ratio: 4/3; object-fit: cover; background: #000; display: block; }
+.photo-capture-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.photo-capture .form-message { margin-top: 10px; }
 }

@@ -28,7 +28,14 @@ export type PublicSponsor = {
   websiteUrl: string;
 };
 
-export const applicationDepartmentIds = ["PR", "SAHA", "IT", "FINANS", "IK"] as const;
+export const applicationDepartmentIds = [
+  "PR",
+  "SAHA",
+  "IT",
+  "FINANS",
+  "IK",
+  "DELEGE",
+] as const;
 export type ApplicationDepartmentId = (typeof applicationDepartmentIds)[number];
 export type DepartmentAnswerField = {
   key: string;
@@ -149,6 +156,11 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
         placeholder: "Örn. Excel, Google Sheets",
       },
     ],
+  },
+  DELEGE: {
+    name: "Delege",
+    description: "Etkinlik delegatesi olarak katılmak için başvur.",
+    fields: [],
   },
   IK: {
     name: "İnsan Kaynakları",
