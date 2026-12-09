@@ -82,7 +82,8 @@ type PanelSection =
   | "pr-videos"
   | "pr-inventory"
   | "depot"
-  | "mail"
+  | "mail-ik"
+  | "mail-finans"
   | "qr"
   | "team"
   | "speakers"
@@ -163,8 +164,11 @@ export default function AdminPanel({
     ...(showModule("SAHA")
       ? [{ id: "depot" as const, label: "Depo" }]
       : []),
-    ...(canManageContent || department === "FINANS" || department === "IK"
-      ? [{ id: "mail" as const, label: "Mail Kampanyaları" }]
+    ...(department === "IK" || canManageContent
+      ? [{ id: "mail-ik" as const, label: "İK Mailleri" }]
+      : []),
+    ...(department === "FINANS" || canManageContent
+      ? [{ id: "mail-finans" as const, label: "Finans Mailleri" }]
       : []),
     ...(showModule("SAHA") || showModule("IK")
       ? [{ id: "qr" as const, label: "QR Tara" }]
@@ -645,10 +649,14 @@ export default function AdminPanel({
 
           {!loading && activeSection === "depot" && <DepotModule />}
 
-          {!loading && activeSection === "mail" && (
+          {!loading && activeSection === "mail-ik" && (
+            <MailModule department="IK" canManageGoogle={canManageContent} />
+          )}
+
+          {!loading && activeSection === "mail-finans" && (
             <MailModule
-              canManageContent={canManageContent}
-              department={department}
+              department="FINANS"
+              canManageGoogle={canManageContent}
             />
           )}
 

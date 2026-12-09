@@ -465,11 +465,11 @@ export function DepotModule() {
 }
 
 export function MailModule({
-  canManageContent,
   department,
+  canManageGoogle,
 }: {
-  canManageContent: boolean;
-  department: string | null;
+  department: "FINANS" | "IK";
+  canManageGoogle: boolean;
 }) {
   const [campaigns, setCampaigns] = useState<MailCampaign[]>([]);
   const [integrations, setIntegrations] = useState<IntegrationStatus | null>(null);
@@ -553,18 +553,7 @@ export function MailModule({
     <div className="admin-stack">
       <form className="admin-form" onSubmit={onSubmit}>
         <h3>Yeni mail kampanyası</h3>
-        {canManageContent && (
-          <label>
-            Departman
-            <select name="department" required defaultValue="FINANS">
-              <option value="FINANS">Finans</option>
-              <option value="IK">İnsan Kaynakları</option>
-            </select>
-          </label>
-        )}
-        {!canManageContent && (
-          <input type="hidden" name="department" value={department ?? "FINANS"} />
-        )}
+        <input type="hidden" name="department" value={department} />
         <label>Konu<input name="subject" required minLength={3} maxLength={200} /></label>
         <label>Mesaj<textarea name="body" required minLength={10} maxLength={20000} rows={6} /></label>
         <label>
@@ -575,10 +564,10 @@ export function MailModule({
         <ModuleMessage error={error} notice={notice} />
         {integrations && !integrations.googleConnected && (
           <p className="admin-form-note">
-            {integrations.googleOAuthConfigured
+            {department === "FINANS"
               ? "Google hesabı bağlı değil — kampanyalar gönderilemez."
-              : "Google OAuth yapılandırılmadı (GOOGLE_CLIENT_ID/SECRET gerekli)."}
-            {canManageContent && integrations.googleOAuthConfigured && (
+              : "Google hesabı bağlı değil — onay/red mailleri gönderilemez."}
+            {canManageGoogle && integrations.googleOAuthConfigured && (
               <>
                 {" "}
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
@@ -595,10 +584,14 @@ export function MailModule({
         </button>
       </form>
       <div className="admin-record-list">
-        <h3>Kampanyalar ({campaigns.length})</h3>
+        <h3>Kampanyalar ({campaigns.filter((c) => c.department === department).length})</h3>
         {loading && <p>Yükleniyor…</p>}
-        {!loading && campaigns.length === 0 && <p>Henüz kampanya yok.</p>}
-        {campaigns.map((campaign) => (
+        {!loading && campaigns.filter((c) => c.department === department).length === 0 && (
+          <p>Henüz kampanya yok.</p>
+        )}
+        {campaigns
+          .filter((c) => c.department === department)
+          .map((campaign) => (
           <article className="admin-record" key={campaign.id}>
             <div>
               <h4>{campaign.subject}</h4>
