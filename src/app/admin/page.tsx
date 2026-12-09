@@ -7,7 +7,7 @@ import { getPanelAccess } from "@/lib/admin-auth";
 export const dynamic = "force-dynamic";
 
 const roleLabels: Record<string, string> = {
-  owner: "Üye Geliştirme Ekibi",
+  owner: "Members Development",
   admin: "Admin",
   president: "Departman Başkanı",
   member: "Departman Üyesi",

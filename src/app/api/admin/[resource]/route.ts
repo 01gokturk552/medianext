@@ -37,7 +37,7 @@ function announcementAuthorLabel(
 ) {
   const roleTitle =
     access.role === "owner"
-      ? "Üye Geliştirme Ekibi"
+      ? "Members Development"
       : access.role === "admin"
         ? "Admin"
         : access.role === "president"
