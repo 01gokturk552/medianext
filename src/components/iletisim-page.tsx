@@ -42,7 +42,7 @@ export default function IletisimPage() {
               rel="noreferrer"
             >
               <span className="contact-card-label">INSTAGRAM</span>
-              <strong>@membeers</strong>
+              <strong>@medianext.zirve</strong>
               <span className="contact-card-note">
                 Güncel duyurular ve gönderiler için profilimizi takip et ↗
               </span>

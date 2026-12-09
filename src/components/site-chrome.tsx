@@ -105,6 +105,16 @@ export function SiteFooter() {
         BAŞA DÖN ↑
       </Link>
       <span className="copyright">© MEDIANEXT ZİRVESİ</span>
+      <span className="footer-credit">
+        Site tasarımı &amp; geliştirme:{" "}
+        <a
+          href="https://www.instagram.com/membeers/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Members Ekibi ↗
+        </a>
+      </span>
     </footer>
   );
 }
