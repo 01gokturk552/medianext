@@ -6,13 +6,25 @@ import {
 } from "@/lib/content-types";
 import type { PublicSiteData, SiteSettings } from "@/lib/content-types";
 
+const isHttpsUrl = (value: string) => {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
 const httpsUrl = z.string().url().max(500).refine(
-  (value) => new URL(value).protocol === "https:",
+  isHttpsUrl,
   "HTTPS URL required.",
 );
 const instagramUrl = httpsUrl.refine((value) => {
-  const hostname = new URL(value).hostname;
-  return hostname === "instagram.com" || hostname === "www.instagram.com";
+  try {
+    const hostname = new URL(value).hostname;
+    return hostname === "instagram.com" || hostname === "www.instagram.com";
+  } catch {
+    return false;
+  }
 });
 const safeImageUrl = z.string().max(500).refine(
   (value) =>
