@@ -11,21 +11,27 @@
 .event-detail { min-height: 78px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); background: #100e0f; }
 .event-detail > span, .application-date > span { color: var(--muted); font: 9px/1.5 var(--mono); letter-spacing: .08em; }
 .event-detail strong { font-size: 11px; line-height: 1.5; }
-.hero-announcements { max-width: 650px; padding: 20px 0 0; border-top: 1px solid var(--line); }
-.hero-announcements-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 12px; }
-.hero-announcements-heading .eyebrow { margin-bottom: 4px; color: var(--muted); font-size: 8px; }
-.hero-announcements-heading h2 { margin: 0; font-size: 27px; letter-spacing: -.06em; }
-.hero-announcements-heading h2 span { color: var(--red); }
-.announcement-count { color: var(--red); font: 12px var(--mono); }
-.announcement-empty { margin: 0; padding: 14px 0 18px; color: var(--muted); font-size: 11px; line-height: 1.7; }
-.announcement-list { max-height: 200px; overflow-y: auto; }
-.announcement-item { display: grid; grid-template-columns: 82px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid #282223; }
-.announcement-item time { color: var(--red); font: 9px/1.6 var(--mono); }
-.announcement-item h3 { margin: 0 0 4px; font-size: 12px; }
-.announcement-item p { margin: 0; color: #aaa4a5; font-size: 10px; line-height: 1.65; }
 .home-hero .hero-actions { margin-top: 20px; }
 
-.hero-announcements-side { max-width: none; margin: 0; padding: 22px 24px; border: 1px solid var(--line); background: #100e0f; }
+.phone-stage { width: min(100%, 340px); position: relative; justify-self: end; padding: 8px 0 26px; }
+.phone-glow { position: absolute; inset: 12% -12% 9%; z-index: 0; background: radial-gradient(ellipse, rgba(201, 22, 43, .2), transparent 68%); pointer-events: none; }
+.iphone { width: 100%; max-width: 300px; position: relative; z-index: 1; margin: 0 auto; padding: 8px; border: 1px solid #6b6768; border-radius: 48px; background: linear-gradient(135deg, #555152, #161415 30%, #484445 70%, #151314); box-shadow: 0 28px 80px rgba(0,0,0,.62), inset 0 0 0 2px #090808; transform: rotate(2.5deg); }
+.iphone-screen { height: 620px; position: relative; overflow-x: hidden; overflow-y: auto; border-radius: 40px; color: #171515; background: #faf9f8; scrollbar-width: none; }
+.iphone-screen::-webkit-scrollbar { display: none; }
+.dynamic-island { width: 96px; height: 26px; position: absolute; z-index: 3; top: 9px; left: 50%; transform: translateX(-50%); border-radius: 22px; background: #050505; }
+.phone-status-bar { height: 40px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font: 9px var(--font); font-weight: 800; }
+.phone-status-bar > span:last-child { padding-right: 1px; letter-spacing: -2px; }
+.phone-announcements-header { position: sticky; top: 0; z-index: 2; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid #e8e5e5; background: rgba(250,249,248,.96); }
+.phone-announcements-title { font: 800 13px var(--font); letter-spacing: -.03em; }
+.phone-announcements-count { color: var(--red); font: 10px var(--mono); }
+.phone-announcements { padding: 10px 12px 20px; }
+.phone-announcement { padding: 13px 4px; border-bottom: 1px solid #ece9e9; }
+.phone-announcement time { display: block; margin-bottom: 5px; color: var(--red); font: 8px var(--mono); letter-spacing: .06em; }
+.phone-announcement h3 { margin: 0 0 5px; font-size: 12px; letter-spacing: -.02em; }
+.phone-announcement p { margin: 0; color: #6f6a6a; font-size: 10px; line-height: 1.65; }
+.phone-announcement-empty { margin: 24px 8px; color: #8a8585; font-size: 10px; line-height: 1.7; text-align: center; }
+.phone-caption { position: absolute; z-index: 2; right: 0; bottom: 0; margin: 0; color: var(--muted); font: 9px var(--mono); letter-spacing: .05em; }
+.phone-caption .live-dot { width: 6px; height: 6px; margin-right: 5px; }
 .hero-venue-fact { max-width: 490px; }
 .hero-venue-fact strong { max-width: 350px; line-height: 1.5; }
 
@@ -161,6 +167,8 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
 
 @media (max-width: 800px) {
   .home-hero-main { grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); gap: 4%; }
+  .phone-stage { width: min(100%, 320px); }
+  .iphone-screen { height: 580px; }
   .department-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .admin-layout { grid-template-columns: 195px minmax(0, 1fr); }
   .admin-sidebar { padding-left: 20px; }
@@ -174,11 +182,9 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--red); }
   .home-hero-copy h1 { font-size: clamp(61px, 16vw, 86px); }
   .event-details { grid-template-columns: 1fr; gap: 8px; margin: 20px 0 24px; }
   .event-detail { min-height: 64px; }
-  .hero-announcements { padding-top: 17px; }
-  .announcement-item { grid-template-columns: 68px 1fr; gap: 8px; }
-  .announcement-item h3 { font-size: 11px; }
-  .announcement-item p { font-size: 9px; }
   .home-hero .hero-actions { flex-wrap: wrap; }
+  .phone-stage { width: min(100%, 290px); justify-self: center; }
+  .iphone-screen { height: 540px; }
   .hero-venue-fact { display: none; }
   .applications-heading { display: block; }
   .application-date { max-width: none; margin: 20px 0 0; }

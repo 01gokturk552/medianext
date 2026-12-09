@@ -10,7 +10,7 @@ import {
 import { usePublicSiteData } from "@/components/use-public-site";
 import type { PublicSiteData } from "@/lib/content-types";
 
-function AnnouncementsPanel({
+function AnnouncementsPhone({
   announcements,
   siteError,
 }: {
@@ -18,46 +18,49 @@ function AnnouncementsPanel({
   siteError: string;
 }) {
   return (
-    <section
-      className="hero-announcements hero-announcements-side"
-      id="duyurular"
-      aria-labelledby="announcements-title"
-    >
-      <div className="hero-announcements-heading">
-        <div>
-          <p className="eyebrow">MEDIANEXT’TEN</p>
-          <h2 id="announcements-title">
-            Duyurular<span>.</span>
-          </h2>
+    <aside className="phone-stage" aria-label="MediaNext duyuruları">
+      <div className="phone-glow" aria-hidden="true" />
+      <div className="iphone">
+        <div className="iphone-screen">
+          <div className="dynamic-island" aria-hidden="true" />
+          <div className="phone-status-bar">
+            <span>9:41</span><span aria-hidden="true">● ▮ ▰</span>
+          </div>
+          <div className="phone-announcements-header">
+            <span className="phone-announcements-title">Duyurular</span>
+            <span className="phone-announcements-count">
+              {String(announcements.length).padStart(2, "0")}
+            </span>
+          </div>
+          <div className="phone-announcements">
+            {siteError ? (
+              <p className="phone-announcement-empty" role="status">
+                {siteError}
+              </p>
+            ) : announcements.length === 0 ? (
+              <p className="phone-announcement-empty">
+                Yeni duyurular burada paylaşılacak.
+              </p>
+            ) : (
+              announcements.map((announcement) => (
+                <article className="phone-announcement" key={announcement.id}>
+                  <time dateTime={announcement.createdAt}>
+                    {new Date(announcement.createdAt).toLocaleDateString(
+                      "tr-TR",
+                    )}
+                  </time>
+                  <h3>{announcement.title}</h3>
+                  <p>{announcement.body}</p>
+                </article>
+              ))
+            )}
+          </div>
         </div>
-        <span className="announcement-count">
-          {String(announcements.length).padStart(2, "0")}
-        </span>
       </div>
-      {siteError ? (
-        <p className="announcement-empty" role="status">
-          {siteError}
-        </p>
-      ) : announcements.length === 0 ? (
-        <p className="announcement-empty">
-          Yeni duyurular burada paylaşılacak.
-        </p>
-      ) : (
-        <div className="announcement-list">
-          {announcements.slice(0, 6).map((announcement) => (
-            <article className="announcement-item" key={announcement.id}>
-              <time dateTime={announcement.createdAt}>
-                {new Date(announcement.createdAt).toLocaleDateString("tr-TR")}
-              </time>
-              <div>
-                <h3>{announcement.title}</h3>
-                <p>{announcement.body}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-    </section>
+      <p className="phone-caption">
+        <span className="live-dot" /> MEDIANEXT’TEN · CANLI DUYURULAR
+      </p>
+    </aside>
   );
 }
 
@@ -108,7 +111,7 @@ export default function PublicHome() {
                 </Link>
               </div>
             </div>
-            <AnnouncementsPanel
+            <AnnouncementsPhone
               announcements={site.announcements}
               siteError={siteError}
             />
