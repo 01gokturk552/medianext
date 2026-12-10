@@ -15,6 +15,15 @@ export type Announcement = {
   createdAt: string;
 };
 
+export type Activity = {
+  id: string;
+  action: string;
+  description: string;
+  actor: string;
+  department: string | null;
+  createdAt: string;
+};
+
 export type PublicPerson = {
   id: string;
   name: string;
@@ -198,6 +207,7 @@ export function isApplicationDepartment(value: unknown): value is ApplicationDep
 export type PublicSiteData = {
   settings: SiteSettings;
   announcements: Announcement[];
+  activities: Activity[];
   team: PublicPerson[];
   speakers: PublicPerson[];
   sponsors: PublicSponsor[];
@@ -215,6 +225,7 @@ export const defaultSiteSettings: SiteSettings = {
 export const initialPublicSiteData: PublicSiteData = {
   settings: defaultSiteSettings,
   announcements: [],
+  activities: [],
   team: [],
   speakers: [],
   sponsors: [],

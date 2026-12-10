@@ -13,6 +13,7 @@ import {
   prInventoryInputSchema,
   prVideoInputSchema,
 } from "@/lib/module-schemas";
+import { logActivity } from "@/lib/activity-log";
 import {
   announcementInputSchema,
   memberInputSchema,
@@ -106,6 +107,12 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
       const rows = await sql`UPDATE applications SET status = ${parsed.data.status} WHERE id = ${id} RETURNING id`;
       if (!rows.length) return jsonError("Başvuru bulunamadı.", 404);
+      await logActivity({
+        action: "Başvuru durumu değişti",
+        description: `Durum: ${parsed.data.status}`,
+        actor: access.email,
+        department: access.department,
+      });
       return Response.json({ message: "Başvuru durumu güncellendi." });
     }
 
@@ -122,6 +129,12 @@ export async function PATCH(request: Request, context: RouteContext) {
       const published = parsed.data.published;
       const rows = await sql`UPDATE announcements SET title = COALESCE(${title ?? null}, title), body = COALESCE(${text ?? null}, body), published = COALESCE(${published ?? null}, published), updated_at = now() WHERE id = ${id} RETURNING id`;
       if (!rows.length) return jsonError("Duyuru bulunamadı.", 404);
+      await logActivity({
+        action: "Duyuru güncellendi",
+        description: title || "Duyuru güncellemesi",
+        actor: access.email,
+        department: access.department,
+      });
       return Response.json({ message: "Duyuru güncellendi." });
     }
 
@@ -189,6 +202,12 @@ export async function PATCH(request: Request, context: RouteContext) {
       if (access.canManageContent) {
         const rows = await sql`UPDATE mail_campaigns SET subject = COALESCE(${campaign.subject ?? null}, subject), body = COALESCE(${campaign.body ?? null}, body), recipients = COALESCE(${campaign.recipients ?? null}, recipients), send_at = COALESCE(${sendAt}, send_at), status = COALESCE(${campaign.status ?? null}, status) WHERE id = ${id} RETURNING id`;
         if (!rows.length) return jsonError("Kampanya bulunamadı.", 404);
+        await logActivity({
+          action: "Mail kampanyası güncellendi",
+          description: campaign.subject || "Kampanya güncellemesi",
+          actor: access.email,
+          department: access.department,
+        });
       } else {
         const rows = await sql`UPDATE mail_campaigns SET subject = COALESCE(${campaign.subject ?? null}, subject), body = COALESCE(${campaign.body ?? null}, body), recipients = COALESCE(${campaign.recipients ?? null}, recipients), send_at = COALESCE(${sendAt}, send_at), status = COALESCE(${campaign.status ?? null}, status) WHERE id = ${id} AND department = ${access.department} RETURNING id`;
         if (!rows.length) return jsonError("Kampanya bulunamadı veya yetkiniz yok.", 404);

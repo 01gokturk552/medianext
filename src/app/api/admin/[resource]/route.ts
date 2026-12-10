@@ -7,6 +7,7 @@ import {
 } from "@/lib/admin-auth";
 import { getSql } from "@/lib/db";
 import { processDueJobs } from "@/lib/jobs";
+import { logActivity } from "@/lib/activity-log";
 import {
   depotItemInputSchema,
   istanbulLocalToUtc,
@@ -361,6 +362,12 @@ export async function POST(request: Request, context: RouteContext) {
       }
       try {
         const rows = await sql`INSERT INTO panel_members (email, role, department, allowed_ips) VALUES (${member.email.toLowerCase()}, ${member.role}, ${department}, ${member.allowedIps}) RETURNING id`;
+        await logActivity({
+          action: "Üye eklendi",
+          description: `${member.role === "president" ? "Başkan" : member.role === "admin" ? "Admin" : "Üye"} ${member.email} eklendi${department ? ` (${department})` : ""}`,
+          actor: access.email,
+          department: access.department,
+        });
         return Response.json({ id: String(rows[0].id) }, { status: 201 });
       } catch {
         return jsonError("Bu e-posta zaten kayıtlı.", 409);
@@ -373,6 +380,12 @@ export async function POST(request: Request, context: RouteContext) {
       const { title, body: text, published } = parsed.data;
       const authorLabel = announcementAuthorLabel(access);
       const rows = await sql`INSERT INTO announcements (title, body, published, author_label) VALUES (${title}, ${text}, ${published}, ${authorLabel}) RETURNING id`;
+      await logActivity({
+        action: published ? "Duyuru yayınlandı" : "Duyuru taslağı",
+        description: title,
+        actor: access.email,
+        department: access.department,
+      });
       return Response.json({ id: String(rows[0].id) }, { status: 201 });
     }
 
@@ -418,6 +431,12 @@ export async function POST(request: Request, context: RouteContext) {
       }
       const sendAtDate = istanbulLocalToUtc(campaign.sendAt);
       const rows = await sql`INSERT INTO mail_campaigns (department, subject, body, recipients, send_at, created_by) VALUES (${department}, ${campaign.subject}, ${campaign.body}, ${campaign.recipients}, ${sendAtDate.toISOString()}, ${access.email}) RETURNING id`;
+      await logActivity({
+        action: "Mail kampanyası planlandı",
+        description: `${campaign.recipients.length} alıcıya "${campaign.subject}"`,
+        actor: access.email,
+        department,
+      });
       return Response.json({ id: String(rows[0].id) }, { status: 201 });
     }
 

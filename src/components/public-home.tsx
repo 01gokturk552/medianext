@@ -12,9 +12,11 @@ import type { PublicSiteData } from "@/lib/content-types";
 
 function AnnouncementsPhone({
   announcements,
+  activities,
   siteError,
 }: {
   announcements: PublicSiteData["announcements"];
+  activities: PublicSiteData["activities"];
   siteError: string;
 }) {
   return (
@@ -37,27 +39,42 @@ function AnnouncementsPhone({
               <p className="phone-announcement-empty" role="status">
                 {siteError}
               </p>
-            ) : announcements.length === 0 ? (
+            ) : announcements.length === 0 && activities.length === 0 ? (
               <p className="phone-announcement-empty">
                 Yeni duyurular burada paylaşılacak.
               </p>
             ) : (
-              announcements.map((announcement) => (
-                <article className="phone-announcement" key={announcement.id}>
-                  <time dateTime={announcement.createdAt}>
-                    {new Date(announcement.createdAt).toLocaleDateString(
-                      "tr-TR",
+              <>
+                {announcements.map((announcement) => (
+                  <article className="phone-announcement" key={announcement.id}>
+                    <time dateTime={announcement.createdAt}>
+                      {new Date(announcement.createdAt).toLocaleDateString(
+                        "tr-TR",
+                      )}
+                    </time>
+                    <h3>{announcement.title}</h3>
+                    {announcement.authorLabel && (
+                      <span className="phone-announcement-author">
+                        {announcement.authorLabel}
+                      </span>
                     )}
-                  </time>
-                  <h3>{announcement.title}</h3>
-                  {announcement.authorLabel && (
-                    <span className="phone-announcement-author">
-                      {announcement.authorLabel}
-                    </span>
-                  )}
-                  <p>{announcement.body}</p>
-                </article>
-              ))
+                    <p>{announcement.body}</p>
+                  </article>
+                ))}
+                {activities.map((activity) => (
+                  <article className="phone-announcement phone-activity" key={activity.id}>
+                    <time dateTime={activity.createdAt}>
+                      {new Date(activity.createdAt).toLocaleDateString("tr-TR")}
+                    </time>
+                    <span className="phone-activity-badge">{activity.action}</span>
+                    <p>{activity.description}</p>
+                    <small className="phone-activity-actor">
+                      {activity.actor}
+                      {activity.department ? ` · ${activity.department}` : ""}
+                    </small>
+                  </article>
+                ))}
+              </>
             )}
           </div>
         </div>
@@ -118,6 +135,7 @@ export default function PublicHome() {
             </div>
             <AnnouncementsPhone
               announcements={site.announcements}
+              activities={site.activities}
               siteError={siteError}
             />
           </div>
