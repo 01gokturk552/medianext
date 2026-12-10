@@ -80,3 +80,20 @@ export const mailCampaignInputSchema = z.object({
 });
 
 export const moduleIdParams = z.string().uuid();
+
+const ISTANBUL_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+export function istanbulLocalToUtc(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value);
+  if (!match) return new Date(value);
+  const [, year, month, day, hour, minute] = match;
+  return new Date(
+    Date.UTC(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+    ) - ISTANBUL_OFFSET_MS,
+  );
+}

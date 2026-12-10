@@ -8,6 +8,7 @@ import {
 import { getSql } from "@/lib/db";
 import {
   depotItemInputSchema,
+  istanbulLocalToUtc,
   mailCampaignInputSchema,
   prInventoryInputSchema,
   prVideoInputSchema,
@@ -134,7 +135,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
       const video = parsed.data;
       const scheduledAt = video.scheduledAt
-        ? new Date(video.scheduledAt).toISOString()
+        ? istanbulLocalToUtc(video.scheduledAt).toISOString()
         : null;
       const rows = await sql`UPDATE pr_videos SET title = COALESCE(${video.title ?? null}, title), video_url = COALESCE(${video.videoUrl ?? null}, video_url), caption = COALESCE(${video.caption ?? null}, caption), scheduled_at = COALESCE(${scheduledAt}, scheduled_at), status = COALESCE(${video.status ?? null}, status), updated_at = now() WHERE id = ${id} RETURNING id`;
       if (!rows.length) return jsonError("Video bulunamadı.", 404);
@@ -183,7 +184,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
       const campaign = parsed.data;
       const sendAt = campaign.sendAt
-        ? new Date(campaign.sendAt).toISOString()
+        ? istanbulLocalToUtc(campaign.sendAt).toISOString()
         : null;
       if (access.canManageContent) {
         const rows = await sql`UPDATE mail_campaigns SET subject = COALESCE(${campaign.subject ?? null}, subject), body = COALESCE(${campaign.body ?? null}, body), recipients = COALESCE(${campaign.recipients ?? null}, recipients), send_at = COALESCE(${sendAt}, send_at), status = COALESCE(${campaign.status ?? null}, status) WHERE id = ${id} RETURNING id`;

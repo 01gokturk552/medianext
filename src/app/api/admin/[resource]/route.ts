@@ -9,6 +9,7 @@ import { getSql } from "@/lib/db";
 import { processDueJobs } from "@/lib/jobs";
 import {
   depotItemInputSchema,
+  istanbulLocalToUtc,
   mailCampaignInputSchema,
   prInventoryInputSchema,
   prVideoInputSchema,
@@ -379,7 +380,7 @@ export async function POST(request: Request, context: RouteContext) {
       const parsed = prVideoInputSchema.safeParse(body);
       if (!parsed.success) return jsonError("Video bilgileri geçersiz.", 400);
       const video = parsed.data;
-      const scheduledAtDate = new Date(video.scheduledAt);
+      const scheduledAtDate = istanbulLocalToUtc(video.scheduledAt);
       const rows = await sql`INSERT INTO pr_videos (title, video_url, caption, scheduled_at, created_by) VALUES (${video.title}, ${video.videoUrl}, ${video.caption}, ${scheduledAtDate.toISOString()}, ${access.email}) RETURNING id`;
       return Response.json({ id: String(rows[0].id) }, { status: 201 });
     }
@@ -415,7 +416,7 @@ export async function POST(request: Request, context: RouteContext) {
       if (department !== "FINANS" && department !== "IK") {
         return jsonError("Bu departman mail kampanyası oluşturamaz.", 403);
       }
-      const sendAtDate = new Date(campaign.sendAt);
+      const sendAtDate = istanbulLocalToUtc(campaign.sendAt);
       const rows = await sql`INSERT INTO mail_campaigns (department, subject, body, recipients, send_at, created_by) VALUES (${department}, ${campaign.subject}, ${campaign.body}, ${campaign.recipients}, ${sendAtDate.toISOString()}, ${access.email}) RETURNING id`;
       return Response.json({ id: String(rows[0].id) }, { status: 201 });
     }
