@@ -8,6 +8,7 @@ import {
   scrollCarousel,
 } from "@/components/people-carousel";
 import { usePublicSiteData } from "@/components/use-public-site";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import type { PublicSiteData } from "@/lib/content-types";
 
 function AnnouncementsPhone({
@@ -88,6 +89,7 @@ function AnnouncementsPhone({
 
 export default function PublicHome() {
   const { site, siteError } = usePublicSiteData();
+  const heroRef = useScrollReveal();
 
   return (
     <>
