@@ -81,6 +81,7 @@ export function PrVideosModule() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [scheduledAtValue, setScheduledAtValue] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -97,6 +98,14 @@ export function PrVideosModule() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    setScheduledAtValue(
+      new Date(Date.now() + 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 16),
+    );
   }, []);
 
   useEffect(() => {
@@ -178,7 +187,7 @@ export function PrVideosModule() {
           <input ref={fileRef} name="video" type="file" accept="video/mp4,video/quicktime" required />
         </label>
         <label>Instagram açıklaması<textarea name="caption" maxLength={2200} rows={3} placeholder="Gönderi caption'ı (opsiyonel)" /></label>
-        <label>Paylaşım tarihi<input name="scheduledAt" type="datetime-local" required /></label>
+        <label>Paylaşım tarihi<input name="scheduledAt" type="datetime-local" required value={scheduledAtValue} onChange={(e) => setScheduledAtValue(e.target.value)} /></label>
         <ModuleMessage error={error} notice={notice} />
         {integrations && !integrations.instagramConfigured && (
           <p className="admin-form-note">
@@ -477,6 +486,7 @@ export function MailModule({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [sendAtValue, setSendAtValue] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -492,6 +502,14 @@ export function MailModule({
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    setSendAtValue(
+      new Date(Date.now() + 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 16),
+    );
   }, []);
 
   useEffect(() => {
@@ -560,7 +578,7 @@ export function MailModule({
           Alıcılar (her satıra bir e-posta)
           <textarea name="recipients" required rows={4} placeholder={"ornek@mail.com\nbaska@mail.com"} />
         </label>
-        <label>Gönderim tarihi<input name="sendAt" type="datetime-local" required /></label>
+        <label>Gönderim tarihi<input name="sendAt" type="datetime-local" required value={sendAtValue} onChange={(e) => setSendAtValue(e.target.value)} /></label>
         <ModuleMessage error={error} notice={notice} />
         {integrations && !integrations.googleConnected && (
           <p className="admin-form-note">

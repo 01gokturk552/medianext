@@ -126,14 +126,6 @@ export async function requestJson<T>(url: string, init?: RequestInit): Promise<T
   return payload as T;
 }
 
-function localDateTime(value: string) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
-}
-
 export default function AdminPanel({
   email,
   role,
@@ -198,6 +190,7 @@ export default function AdminPanel({
       : moduleSections[0]?.id ??
           (canPostAnnouncements ? "announcements" : "applications"),
   );
+  const [applicationDeadline, setApplicationDeadline] = useState("");
   const [settings, setSettings] = useState<SiteSettings>(defaultSiteSettings);
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
   const [applications, setApplications] = useState<ApplicationData>({
@@ -250,6 +243,7 @@ export default function AdminPanel({
         setSpeakers(nextSpeakers);
         setSponsors(nextSponsors);
         setMembers(nextMembers);
+        setApplicationDeadline(settings.applicationDeadline || "");
       } else {
         const [nextApplications, nextAnnouncements] = await Promise.all([
           requestJson<ApplicationData>("/api/admin/applications"),
@@ -297,6 +291,7 @@ export default function AdminPanel({
           setSpeakers(nextSpeakers);
           setSponsors(nextSponsors);
           setMembers(nextMembers);
+          setApplicationDeadline(settings.applicationDeadline || "");
         } else {
           const [nextApplications, nextAnnouncements] = await Promise.all([
             requestJson<ApplicationData>("/api/admin/applications"),
@@ -597,7 +592,7 @@ export default function AdminPanel({
               </label>
               <label>
                 Son başvuru tarihi
-                <input name="applicationDeadline" type="datetime-local" defaultValue={localDateTime(settings.applicationDeadline)} />
+                <input name="applicationDeadline" type="datetime-local" value={applicationDeadline} onChange={(e) => setApplicationDeadline(e.target.value)} />
               </label>
               <label>
                 KVKK aydınlatma metni bağlantısı
