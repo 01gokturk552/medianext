@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 
 const navLinks = [
   { href: "/", label: "Ana sayfa" },
+  { href: "/hakkimizda", label: "Hakkımızda" },
+  { href: "/komisyonlar", label: "Komisyonlar" },
   { href: "/ekip", label: "Ekibimiz" },
   { href: "/basvuru", label: "Başvurular" },
   { href: "/iletisim", label: "İletişim" },
@@ -15,6 +17,7 @@ const navLinks = [
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [adminAllowed, setAdminAllowed] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -29,13 +32,21 @@ export function SiteHeader() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <header className="site-header">
-      <Link className="wordmark" href="/" aria-label="MediaNext ana sayfa">
+    <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
+      <Link className="wordmark" href="/" aria-label="ELİS ÇALIŞTAY ana sayfa">
         <Image
           className="brand-logo"
-          src="/medianext-logo.png"
-          alt="MediaNext Zirvesi"
+          src="/elis-calistay-logo.png"
+          alt="ELİS ÇALIŞTAY"
           width={768}
           height={768}
           priority
@@ -91,20 +102,20 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <Link className="wordmark footer-wordmark" href="/" aria-label="MediaNext ana sayfa">
+      <Link className="wordmark footer-wordmark" href="/" aria-label="ELİS ÇALIŞTAY ana sayfa">
         <Image
           className="brand-logo"
-          src="/medianext-logo.png"
-          alt="MediaNext Zirvesi"
+          src="/elis-calistay-logo.png"
+          alt="ELİS ÇALIŞTAY"
           width={768}
           height={768}
         />
       </Link>
-      <span className="footer-caption">FİKİRLERİN BULUŞMA NOKTASI.</span>
+      <span className="footer-caption">FİKİRLERİN PARLADIĞI YER.</span>
       <Link className="back-top" href="/">
         BAŞA DÖN ↑
       </Link>
-      <span className="copyright">© MEDIANEXT ZİRVESİ</span>
+      <span className="copyright">© ELİS ÇALIŞTAY</span>
       <span className="footer-credit">
         Site tasarımı &amp; geliştirme:{" "}
         <a

@@ -24,8 +24,8 @@ export default async function AdminPage() {
     return (
       <main className="admin-access-page">
         <section className="admin-access-card">
-          <Link className="wordmark" href="/" aria-label="MediaNext ana sayfa">
-            <Image className="brand-logo" src="/medianext-logo.png" alt="MediaNext Zirvesi" width={768} height={768} />
+          <Link className="wordmark" href="/" aria-label="ELİS ÇALIŞTAY ana sayfa">
+            <Image className="brand-logo" src="/elis-calistay-logo.png" alt="ELİS ÇALIŞTAY Zirvesi" width={768} height={768} />
           </Link>
           <h1>{access.status === 403 ? "Bu alana erişim izniniz yok." : "Yönetim paneli henüz yapılandırılmadı."}</h1>
           <p>

@@ -8,7 +8,6 @@ import {
   scrollCarousel,
 } from "@/components/people-carousel";
 import { usePublicSiteData } from "@/components/use-public-site";
-import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import type { PublicSiteData } from "@/lib/content-types";
 
 function AnnouncementsPhone({
@@ -21,7 +20,7 @@ function AnnouncementsPhone({
   siteError: string;
 }) {
   return (
-    <aside className="phone-stage" aria-label="MediaNext duyuruları">
+    <aside className="phone-stage" aria-label="ELİS ÇALIŞTAY duyuruları">
       <div className="phone-glow" aria-hidden="true" />
       <div className="iphone">
         <div className="iphone-screen">
@@ -81,7 +80,7 @@ function AnnouncementsPhone({
         </div>
       </div>
       <p className="phone-caption">
-        <span className="live-dot" /> MEDIANEXT’TEN · CANLI DUYURULAR
+        <span className="live-dot" /> ELİS ÇALIŞTAY'DAN · CANLI DUYURULAR
       </p>
     </aside>
   );
@@ -89,32 +88,35 @@ function AnnouncementsPhone({
 
 export default function PublicHome() {
   const { site, siteError } = usePublicSiteData();
-  const heroRef = useScrollReveal();
 
   return (
     <>
       <SiteHeader />
 
       <main>
-        <section className="hero home-hero" id="anasayfa" aria-labelledby="hero-title">
+        <section
+          className="hero home-hero"
+          id="anasayfa"
+          aria-labelledby="hero-title"
+        >
           <div className="hero-topline">
             <span className="eyebrow">
-              <span className="live-dot" /> MEDYA · İLETİŞİM · YARATICILIK
+              <span className="live-dot" /> YARATICILIK · İLHAM · KEŞFETME
             </span>
             <span className="hero-edition">
-              YENİ NESİL BULUŞMA <span>№ 01</span>
+              YENİ NESİL ÇALIŞTAY <span>№ 01</span>
             </span>
           </div>
           <div className="hero-main home-hero-main">
             <div className="hero-copy home-hero-copy">
-              <p className="hero-kicker">FİKİRLERİN BULUŞMA NOKTASI</p>
+              <p className="hero-kicker">FİKİRLERİN PARLADIĞI YER</p>
               <h1 id="hero-title">
-                Medyanın
-                <br /> sonraki <span>hali.</span>
+                ELİS
+                <br /> <span>ÇALIŞTAY</span>
               </h1>
               <p className="hero-description">
-                Değişen dünyayı birlikte okumak, yeni hikâyeler kurmak ve
-                geleceğin medyasını konuşmak için bir araya geliyoruz.
+                Sınırları kırarak, yeni yollar açarak ve birlikte yaratıcı
+                bir gelecek inşa etmek için bir araya geliyoruz.
               </p>
               <div className="event-details">
                 <div className="event-detail">
@@ -150,76 +152,97 @@ export default function PublicHome() {
               <span>MEKÂN</span>
               <strong>{site.settings.venue}</strong>
             </span>
-            <a className="scroll-hint" href="#hakkimizda">
+            <a className="scroll-hint" href="#komisyonlar">
               AŞAĞI KAYDIR <span aria-hidden="true">↓</span>
             </a>
           </div>
         </section>
 
-        <div className="ticker" aria-label="MediaNext Zirvesi">
+        <div className="ticker" aria-label="ELİS ÇALIŞTAY">
           <div className="ticker-track" aria-hidden="true">
             <span>YENİ FİKİRLER</span>
-            <b>✳</b>
+            <b>◆</b>
             <span>YENİ SESLER</span>
-            <b>✳</b>
-            <span>YENİ MEDYA</span>
-            <b>✳</b>
+            <b>◆</b>
+            <span>YARATICILIK</span>
+            <b>◆</b>
             <span>YENİ FİKİRLER</span>
-            <b>✳</b>
+            <b>◆</b>
             <span>YENİ SESLER</span>
-            <b>✳</b>
-            <span>YENİ MEDYA</span>
-            <b>✳</b>
+            <b>◆</b>
+            <span>YARATICILIK</span>
+            <b>◆</b>
           </div>
         </div>
 
         <section
-          className="about section-wrap"
-          id="hakkimizda"
-          aria-labelledby="about-title"
+          className="commissions section-wrap"
+          id="komisyonlar"
+          aria-labelledby="commissions-title"
         >
           <div className="section-label">
-            <span>01 / HAKKIMIZDA</span>
-            <span>MEDIANEXT ZİRVESİ</span>
+            <span>02 / KOMİSYONLAR</span>
+            <span>ETKİNLİK YÖNETİMİ</span>
           </div>
-          <div className="about-grid">
-            <h2 id="about-title">
-              Medya değişiyor.
-              <br />
-              <span>Biz de.</span>
-            </h2>
-            <div className="about-copy">
+          <div className="commissions-intro">
+            <div>
+              <p className="eyebrow">KOMİSYONLARIMIZ</p>
+              <h2 id="commissions-title">
+                Her komisyon
+                <br />
+                <span>kendi alanında.</span>
+              </h2>
+            </div>
+            <div className="commissions-copy">
               <p>
-                MediaNext; medya, iletişim ve yaratıcı endüstrilerin bugünüyle
-                yarınını buluşturan yeni nesil bir zirve.
+                ELİS ÇALIŞTAY'ın her yönünü yöneten profesyonel komisyonlarımız
+                ile tanışın.
               </p>
-              <p>
-                Farklı disiplinlerden insanları aynı masada bir araya getiriyor;
-                değişimi yalnızca izlemek değil, ona yön vermek için alan
-                açıyoruz.
-              </p>
-              <Link className="underlined-link" href="/basvuru">
-                Bu buluşmanın parçası ol <span aria-hidden="true">↗</span>
-              </Link>
+              <a
+                className="underlined-link"
+                href="#ekip"
+              >
+                Ekip yapısını gör <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
-          <div className="about-stats" aria-label="Zirve başlıkları">
-            <div>
-              <span className="stat-number">01</span>
-              <span className="stat-caption">Yeni bakış açıları</span>
+          <div className="commission-grid">
+            <div className="commission-card">
+              <span className="card-index">01</span>
+              <h3>Program Komisyonu</h3>
+              <p>Etkinlik programını, konuşmacıları ve atölyeleri planlayan komisyon.</p>
+              <span className="card-link">Detaylar <span aria-hidden="true">↗</span></span>
             </div>
-            <div>
-              <span className="stat-number">02</span>
-              <span className="stat-caption">Gerçek bağlantılar</span>
+            <div className="commission-card">
+              <span className="card-index">02</span>
+              <h3>İletişim Komisyonu</h3>
+              <p>Dış ilişkiler, sponsorluklar ve medya iletişiminden sorumlu komisyon.</p>
+              <span className="card-link">Detaylar <span aria-hidden="true">↗</span></span>
             </div>
-            <div>
-              <span className="stat-number">03</span>
-              <span className="stat-caption">Ortak bir gelecek</span>
+            <div className="commission-card">
+              <span className="card-index">03</span>
+              <h3>Teknik Komisyon</h3>
+              <p>Ses, ışık ve sahne düzenlemelerinden sorumlu teknik ekip.</p>
+              <span className="card-link">Detaylar <span aria-hidden="true">↗</span></span>
             </div>
-            <span className="stat-aside">
-              BİRLİKTE
-              <br /> İLERİYE →
-            </span>
+            <div className="commission-card">
+              <span className="card-index">04</span>
+              <h3>Konaklama Komisyonu</h3>
+              <p>Katılımcı konaklaması ve lojistik koordinasyonundan sorumlu komisyon.</p>
+              <span className="card-link">Detaylar <span aria-hidden="true">↗</span></span>
+            </div>
+            <div className="commission-card">
+              <span className="card-index">05</span>
+              <h3>Güvenlik Komisyonu</h3>
+              <p>Etkinlik güvenliği ve acil durum yönetiminden sorumlu komisyon.</p>
+              <span className="card-link">Detaylar <span aria-hidden="true">↗</span></span>
+            </div>
+            <div className="commission-card">
+              <span className="card-index">06</span>
+              <h3>Sosyal Medya Komisyonu</h3>
+              <p>Sosyal medya içerikleri ve dijital pazarlamadan sorumlu komisyon.</p>
+              <span className="card-link">Detaylar <span aria-hidden="true">↗</span></span>
+            </div>
           </div>
         </section>
 
@@ -229,7 +252,7 @@ export default function PublicHome() {
           aria-labelledby="speakers-title"
         >
           <div className="section-label">
-            <span>02 / SAHNEDE</span>
+            <span>03 / SAHNEDE</span>
             <span>FİKİRLERİYLE İZ BIRAKANLAR</span>
           </div>
           <div className="carousel-heading">
@@ -254,7 +277,7 @@ export default function PublicHome() {
           aria-labelledby="sponsors-title"
         >
           <div className="section-label">
-            <span>03 / BİRLİKTE</span>
+            <span>04 / BİRLİKTE</span>
             <span>GÜCÜNÜ BİRLİKTELİKTEN AL</span>
           </div>
           <div className="sponsor-intro">
@@ -268,7 +291,7 @@ export default function PublicHome() {
             </div>
             <div className="sponsor-copy">
               <p>
-                MediaNext’in geleceği şekillendiren markaları ve kurumlarıyla
+                ELİS ÇALIŞTAY'ın geleceğini şekillendiren markaları ve kurumlarıyla
                 tanışmak için sabırsızlanıyoruz.
               </p>
               <a
@@ -295,7 +318,7 @@ export default function PublicHome() {
                 className="sponsor-track"
                 id="sponsor-track"
                 tabIndex={0}
-                aria-label="MediaNext sponsorları"
+                aria-label="ELİS ÇALIŞTAY sponsorları"
               >
                 {site.sponsors.length === 0 ? (
                   <div className="sponsor-placeholder">
@@ -334,7 +357,10 @@ export default function PublicHome() {
           </div>
         </section>
 
-        <section className="closing-cta" aria-labelledby="closing-title">
+        <section
+          className="closing-cta"
+          aria-labelledby="closing-title"
+        >
           <p className="eyebrow">17–18 NİSAN 2027 · BAĞCILAR</p>
           <h2 id="closing-title">
             Gelecek burada
@@ -342,7 +368,7 @@ export default function PublicHome() {
             şekilleniyor<span>.</span>
           </h2>
           <Link className="button button-light" href="/basvuru">
-            MediaNext ekibine katıl <span aria-hidden="true">↗</span>
+            ELİS ÇALIŞTAY ekibine katıl <span aria-hidden="true">↗</span>
           </Link>
           <span className="closing-asterisk" aria-hidden="true">
             ✳

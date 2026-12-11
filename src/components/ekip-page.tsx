@@ -13,7 +13,10 @@ export default function EkipPage() {
       <SiteHeader />
 
       <main>
-        <section className="people section-wrap page-hero" aria-labelledby="team-title">
+        <section
+          className="people section-wrap page-hero"
+          aria-labelledby="team-title"
+        >
           <div className="section-label">
             <span>EKİBİMİZ</span>
             <span>MEDIANEXT’İ HAYATA GEÇİRENLER</span>
@@ -26,7 +29,7 @@ export default function EkipPage() {
               </h1>
             </div>
             <p className="page-heading-copy">
-              MediaNext’i hayata geçiren ekibin bir parçası olmak için{" "}
+              ELİS ÇALIŞTAY’i hayata geçiren ekibin bir parçası olmak için{" "}
               <Link href="/basvuru">başvuru sayfamızı</Link> inceleyebilirsin.
             </p>
           </div>

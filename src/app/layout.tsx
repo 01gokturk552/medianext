@@ -5,9 +5,9 @@ import "./globals.css";
 import "./site.css";
 
 export const metadata: Metadata = {
-  title: "MediaNext Zirvesi",
-  description: "Medya, iletişim ve yaratıcı endüstrilerin yeni nesil buluşması.",
-  icons: { icon: "/medianext-logo.png" },
+  title: "ELİS ÇALIŞTAY",
+  description: "Yaratıcı düşüncelerin, ilhamın ve keşfetmenin birleştiği yeni nesil çalıştay.",
+  icons: { icon: "/elis-calistay-logo.png" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

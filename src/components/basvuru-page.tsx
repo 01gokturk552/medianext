@@ -47,7 +47,7 @@ export function BasvuruIndexPage() {
               <span className="application-number">EKİP / 01 — 05</span>
               <h3>Ekip başvurusu</h3>
               <p>
-                MediaNext’i hayata geçiren ekibin bir parçası olmak için
+                ELİS ÇALIŞTAY’i hayata geçiren ekibin bir parçası olmak için
                 departmanını seç ve kendi sayfandan başvurunu tamamla.
               </p>
               <span className="card-link">

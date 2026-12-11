@@ -42,7 +42,7 @@ export default function IletisimPage() {
               rel="noreferrer"
             >
               <span className="contact-card-label">INSTAGRAM</span>
-              <strong>@medianext.zirve</strong>
+              <strong>@elis.calistay</strong>
               <span className="contact-card-note">
                 Güncel duyurular ve gönderiler için profilimizi takip et ↗
               </span>
@@ -51,7 +51,7 @@ export default function IletisimPage() {
               <span className="contact-card-label">TARİH</span>
               <strong>{site.settings.eventDate}</strong>
               <span className="contact-card-note">
-                MediaNext Zirvesi etkinlik günleri
+                ELİS ÇALIŞTAY Zirvesi etkinlik günleri
               </span>
             </div>
             <div className="contact-card">
@@ -65,7 +65,7 @@ export default function IletisimPage() {
               <span className="contact-card-label">EKİP BAŞVURUSU</span>
               <strong>Departmanını seç ↗</strong>
               <span className="contact-card-note">
-                MediaNext ekibine katılmak için başvuru sayfamızı kullan
+                ELİS ÇALIŞTAY ekibine katılmak için başvuru sayfamızı kullan
               </span>
             </Link>
           </div>
