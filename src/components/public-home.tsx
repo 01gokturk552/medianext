@@ -89,14 +89,23 @@ function AnnouncementsPhone({
 
 export default function PublicHome() {
   const { site, siteError } = usePublicSiteData();
-  const heroRef = useScrollReveal();
+  const [setHeroRef, heroVisible] = useScrollReveal(0.05, "fade");
+  const [setAboutRef, aboutVisible] = useScrollReveal(0.1, "slide-up");
+  const [setSpeakersRef, speakersVisible] = useScrollReveal(0.1, "slide-up");
+  const [setSponsorsRef, sponsorsVisible] = useScrollReveal(0.1, "slide-up");
+  const [setCtaRef, ctaVisible] = useScrollReveal(0.1, "scale");
 
   return (
     <>
       <SiteHeader />
 
       <main>
-        <section className="hero home-hero" id="anasayfa" aria-labelledby="hero-title">
+        <section
+          ref={setHeroRef}
+          className={`hero home-hero ${heroVisible ? 'is-visible' : ''} reveal-fade`}
+          id="anasayfa"
+          aria-labelledby="hero-title"
+        >
           <div className="hero-topline">
             <span className="eyebrow">
               <span className="live-dot" /> MEDYA · İLETİŞİM · YARATICILIK
@@ -174,7 +183,8 @@ export default function PublicHome() {
         </div>
 
         <section
-          className="about section-wrap"
+          ref={setAboutRef}
+          className={`about section-wrap ${aboutVisible ? 'is-visible' : ''} reveal stagger-1`}
           id="hakkimizda"
           aria-labelledby="about-title"
         >
@@ -224,7 +234,8 @@ export default function PublicHome() {
         </section>
 
         <section
-          className="speakers-section section-wrap"
+          ref={setSpeakersRef}
+          className={`speakers-section section-wrap ${speakersVisible ? 'is-visible' : ''} reveal stagger-2`}
           id="konusmacilar"
           aria-labelledby="speakers-title"
         >
@@ -249,7 +260,8 @@ export default function PublicHome() {
         </section>
 
         <section
-          className="sponsors section-wrap"
+          ref={setSponsorsRef}
+          className={`sponsors section-wrap ${sponsorsVisible ? 'is-visible' : ''} reveal stagger-3`}
           id="sponsorlar"
           aria-labelledby="sponsors-title"
         >
@@ -334,7 +346,11 @@ export default function PublicHome() {
           </div>
         </section>
 
-        <section className="closing-cta" aria-labelledby="closing-title">
+        <section
+          ref={setCtaRef}
+          className={`closing-cta ${ctaVisible ? 'is-visible' : ''} reveal-scale stagger-4`}
+          aria-labelledby="closing-title"
+        >
           <p className="eyebrow">17–18 NİSAN 2027 · BAĞCILAR</p>
           <h2 id="closing-title">
             Gelecek burada

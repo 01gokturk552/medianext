@@ -4,16 +4,22 @@ import Link from "next/link";
 import { PersonCarousel, CarouselControls } from "@/components/people-carousel";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { usePublicSiteData } from "@/components/use-public-site";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 export default function EkipPage() {
   const { site } = usePublicSiteData();
+  const [setPageRef, pageVisible] = useScrollReveal(0.1, "slide-up");
 
   return (
     <>
       <SiteHeader />
 
       <main>
-        <section className="people section-wrap page-hero" aria-labelledby="team-title">
+        <section
+          ref={setPageRef}
+          className={`people section-wrap page-hero ${pageVisible ? 'is-visible' : ''} reveal`}
+          aria-labelledby="team-title"
+        >
           <div className="section-label">
             <span>EKİBİMİZ</span>
             <span>MEDIANEXT’İ HAYATA GEÇİRENLER</span>

@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export type AnimationType = "fade" | "slide-up" | "slide-left" | "slide-right" | "scale";
 
 export function useScrollReveal(
   threshold = 0.1,
-  animationType: AnimationType = "slide-up"
-) {
-  const ref = useRef<HTMLElement>(null);
+  animationType: AnimationType = "slide-up",
+): [(node: HTMLElement | null) => void, boolean, AnimationType] {
+  const [node, setNode] = useState<HTMLElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    if (!node) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -19,12 +20,9 @@ export function useScrollReveal(
       },
       { threshold, rootMargin: "0px 0px -50px 0px" },
     );
-    const current = ref.current;
-    if (current) observer.observe(current);
-    return () => {
-      if (current) observer.unobserve(current);
-    };
-  }, [threshold]);
+    observer.observe(node);
+    return () => observer.unobserve(node);
+  }, [node, threshold]);
 
-  return { ref, isVisible, animationType };
+  return [setNode, isVisible, animationType];
 }
