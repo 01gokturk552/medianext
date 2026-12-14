@@ -50,6 +50,9 @@ export function SiteHeader() {
           height={768}
           priority
         />
+        <span className="brand-text">
+          MEDIANEXT<small>ZİRVESİ</small>
+        </span>
       </Link>
       <button
         className="menu-toggle"
