@@ -279,3 +279,14 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--accent);
 .phone-activity-badge { display: inline-block; margin: -2px 0 5px; padding: 2px 6px; border-radius: 2px; background: #1c1c1c; color: #f5f5f5; font: 700 7px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .phone-activity p { margin: 0 0 3px; color: #2a2626; font-size: 10px; line-height: 1.6; }
 .phone-activity-actor { display: block; margin-top: 5px; color: #8a8585; font-size: 8px; }
+
+/* Hakkımızda long-form content */
+.prose { max-width: 760px; padding-top: 20px; }
+.prose p { margin: 0 0 18px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+.prose-block { max-width: 760px; padding-top: 56px; }
+.prose-block .eyebrow { color: var(--accent); }
+.prose-block h2 { margin: 14px 0 22px; font-family: var(--display); font-size: clamp(34px, 4.5vw, 60px); line-height: .98; letter-spacing: -.01em; font-weight: 600; text-transform: uppercase; }
+.prose-block p { margin: 0 0 18px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+.mission-list { margin: 0 0 18px; padding-left: 22px; display: grid; gap: 12px; }
+.mission-list li { color: var(--muted); font-size: 15px; line-height: 1.7; }
+.mission-list li::marker { color: var(--accent); }
