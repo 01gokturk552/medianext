@@ -68,7 +68,7 @@ export const sponsorInputSchema = z.object({
 export const memberInputSchema = z.object({
   email: z.string().trim().email().max(254),
   role: z.enum(["admin", "president", "member"]),
-  department: z.enum(["PR", "SAHA", "IT", "FINANS", "IK"]).nullable(),
+  department: z.enum(["PR", "SAHA", "PRESS", "IT", "FINANS", "IK"]).nullable(),
   allowedIps: z.array(z.string().trim().min(3).max(45)).max(20),
 });
 
