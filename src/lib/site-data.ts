@@ -162,7 +162,12 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
     await Promise.all([
       sql`SELECT event_date, venue, instagram_url, application_deadline, application_open, application_policy_url FROM event_settings WHERE id = 1`,
       sql`SELECT id, title, body, author_label, created_at FROM announcements WHERE published = true ORDER BY created_at DESC LIMIT 20`,
-      sql`SELECT id, action, description, actor, department, created_at FROM activity_log ORDER BY created_at DESC LIMIT 20`,
+      sql`SELECT id, action, description, actor, department, created_at FROM activity_log ORDER BY created_at DESC LIMIT 20`.catch(
+        (error) => {
+          console.warn("activity_log query failed; returning empty list.", error);
+          return [];
+        },
+      ),
       sql`SELECT id, name, title, image_url, sort_order FROM people WHERE section = 'team' AND visible = true ORDER BY sort_order ASC, created_at ASC`,
       sql`SELECT id, name, title, image_url, sort_order FROM people WHERE section = 'speaker' AND visible = true ORDER BY sort_order ASC, created_at ASC`,
       sql`SELECT id, name, logo_url, website_url, sort_order FROM sponsors WHERE visible = true ORDER BY sort_order ASC, created_at ASC`,
