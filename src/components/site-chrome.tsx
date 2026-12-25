@@ -8,8 +8,10 @@ import { useEffect, useState } from "react";
 const navLinks = [
   { href: "/", label: "Ana sayfa" },
   { href: "/hakkimizda", label: "Hakkımızda" },
-  { href: "/ekip", label: "Ekibimiz" },
-  { href: "/basvuru", label: "Başvurular" },
+  { href: "/duyurular", label: "Duyurular" },
+  { href: "/program", label: "Program" },
+  { href: "/ekipler", label: "Ekipler" },
+  { href: "/sss", label: "SSS" },
   { href: "/iletisim", label: "İletişim" },
 ];
 
@@ -118,9 +120,14 @@ export function SiteFooter() {
         BAŞA DÖN ↑
       </Link>
       <span className="copyright">© MEDIANEXT ZİRVESİ</span>
-      <Link className="back-top" href="/aydinlatma">
-        KVKK Aydınlatma Metni
-      </Link>
+      <nav aria-label="Alt menü" style={{ display: "flex", flexWrap: "wrap", gap: "14px" }}>
+        <Link className="back-top" href="/basvuru/takip">Başvuru Takip</Link>
+        <Link className="back-top" href="/feedback">Geri Bildirim</Link>
+        <Link className="back-top" href="/soru-kutusu">Soru Kutusu</Link>
+        <Link className="back-top" href="/sss">SSS</Link>
+        <Link className="back-top" href="/aydinlatma">Aydınlatma Metni</Link>
+        <Link className="back-top" href="/gizlilik">Gizlilik</Link>
+      </nav>
       <span className="footer-credit">
         Site tasarımı &amp; geliştirme:{" "}
         <a

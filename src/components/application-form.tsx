@@ -141,8 +141,19 @@ export function ApplicationForm({
         throw new Error(message);
       }
 
+      const trackingCode =
+        typeof result === "object" &&
+        result !== null &&
+        "trackingCode" in result &&
+        typeof result.trackingCode === "string"
+          ? result.trackingCode
+          : "";
       setApplication(emptyApplication(initialDepartment));
-      setApplicationMessage("Başvurun alındı. İlgin için teşekkür ederiz.");
+      setApplicationMessage(
+        trackingCode
+          ? `Başvurun alındı. Takip kodun: ${trackingCode} — /basvuru/takip sayfasından durumunu kontrol edebilirsin.`
+          : "Başvurun alındı. İlgin için teşekkür ederiz.",
+      );
     } catch (error) {
       setApplicationError(
         error instanceof Error ? error.message : "Başvuru gönderilemedi.",

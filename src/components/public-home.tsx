@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CountdownTimer } from "@/components/countdown-timer";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import {
   CarouselControls,
@@ -137,12 +138,19 @@ export default function PublicHome() {
               </div>
               <div className="hero-actions">
                 <Link className="button button-dark" href="/basvuru">
-                  Ekibe başvur <span aria-hidden="true">↘</span>
+                  Başvuru yap <span aria-hidden="true">↘</span>
                 </Link>
-                <Link className="text-link" href="/ekip">
-                  Ekibimizle tanış <span aria-hidden="true">↗</span>
+                <Link className="text-link" href="/basvuru/takip">
+                  Başvuru takip <span aria-hidden="true">↗</span>
+                </Link>
+                <Link className="text-link" href="/program">
+                  Program <span aria-hidden="true">↗</span>
+                </Link>
+                <Link className="text-link" href="/duyurular">
+                  Duyurular <span aria-hidden="true">↗</span>
                 </Link>
               </div>
+              <CountdownTimer />
             </div>
             <AnnouncementsPhone
               announcements={site.announcements}

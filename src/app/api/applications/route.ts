@@ -61,8 +61,17 @@ export async function POST(request: Request) {
       return Response.json({ error: "Ekip başvuru süresi sona erdi." }, { status: 409 });
     }
 
-    await sql`INSERT INTO applications (full_name, email, school_or_workplace, interest_area, motivation, department, department_answers) VALUES (${application.fullName}, ${application.email}, ${application.schoolOrWorkplace}, ${application.department}, ${application.motivation}, ${application.department}, ${JSON.stringify(application.departmentAnswers)}::jsonb)`;
-    return Response.json({ message: "Başvurunuz alındı." }, { status: 201 });
+    const trackingCode = crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase();
+    try {
+      await sql`INSERT INTO applications (full_name, email, school_or_workplace, interest_area, motivation, department, department_answers, tracking_code) VALUES (${application.fullName}, ${application.email}, ${application.schoolOrWorkplace}, ${application.department}, ${application.motivation}, ${application.department}, ${JSON.stringify(application.departmentAnswers)}::jsonb, ${trackingCode})`;
+      return Response.json(
+        { message: "Başvurunuz alındı.", trackingCode },
+        { status: 201 },
+      );
+    } catch {
+      await sql`INSERT INTO applications (full_name, email, school_or_workplace, interest_area, motivation, department, department_answers) VALUES (${application.fullName}, ${application.email}, ${application.schoolOrWorkplace}, ${application.department}, ${application.motivation}, ${application.department}, ${JSON.stringify(application.departmentAnswers)}::jsonb)`;
+      return Response.json({ message: "Başvurunuz alındı." }, { status: 201 });
+    }
   } catch (error) {
     outcome = "error";
     console.error("Failed to save department application.", error);
