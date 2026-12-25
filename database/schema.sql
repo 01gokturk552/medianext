@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS applications (
   interest_area text NOT NULL,
   motivation text NOT NULL,
   department text CONSTRAINT applications_department_check
-    CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'IT', 'FINANS', 'IK', 'DELEGE')),
+    CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'PRESS', 'IT', 'FINANS', 'IK', 'DELEGE')),
   department_answers jsonb NOT NULL DEFAULT '{}'::jsonb,
   reference_photo text,
   status text NOT NULL DEFAULT 'pending'
@@ -62,7 +62,7 @@ BEGIN
   ) THEN
     ALTER TABLE applications
       ADD CONSTRAINT applications_department_check
-      CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'IT', 'FINANS', 'IK', 'DELEGE'));
+      CHECK (department IS NULL OR department IN ('PR', 'SAHA', 'PRESS', 'IT', 'FINANS', 'IK', 'DELEGE'));
   END IF;
 END $$;
 

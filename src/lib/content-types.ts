@@ -41,6 +41,7 @@ export type PublicSponsor = {
 export const applicationDepartmentIds = [
   "PR",
   "SAHA",
+  "PRESS",
   "IT",
   "FINANS",
   "IK",
@@ -64,17 +65,55 @@ type ApplicationDepartmentDefinition = {
   fields: readonly DepartmentAnswerField[];
 };
 
+const gradeOptions = [
+  "Hazırlık",
+  "9. Sınıf",
+  "10. Sınıf",
+  "11. Sınıf",
+  "12. Sınıf",
+] as const;
+
+const commonPhoneField: DepartmentAnswerField = {
+  key: "phone",
+  label: "Telefon numaranız nedir? (05xx xxx xx xx şeklinde yazınız)",
+  type: "text",
+  required: true,
+  minLength: 10,
+  maxLength: 20,
+  placeholder: "05xx xxx xx xx",
+};
+
+const commonGradeField: DepartmentAnswerField = {
+  key: "grade",
+  label: "Kaçıncı sınıfsınız?",
+  type: "select",
+  required: true,
+  maxLength: 30,
+  options: gradeOptions,
+};
+
+const commonAdditionalNotesField: DepartmentAnswerField = {
+  key: "additionalNotes",
+  label: "Eklemek istedikleriniz",
+  type: "textarea",
+  required: false,
+  maxLength: 1200,
+  placeholder: "Varsa eklemek istediğin notları yazabilirsin.",
+};
+
 export const applicationDepartments: Record<ApplicationDepartmentId, ApplicationDepartmentDefinition> = {
   PR: {
-    name: "İletişim ve PR",
+    name: "Halkla İlişkiler (PR)",
     description: "İçerik, sosyal medya ve medya iletişimi ekibinde yer al.",
     fields: [
+      commonPhoneField,
+      commonGradeField,
       {
         key: "experience",
-        label: "İletişim, sosyal medya, içerik üretimi ve ekip deneyimini anlat",
+        label: "Deneyimleriniz nelerdir?",
         type: "textarea",
         required: true,
-        minLength: 20,
+        minLength: 10,
         maxLength: 1200,
         placeholder: "Daha önce yer aldığın ekipleri, yaptığın işleri ve katkılarını paylaş.",
       },
@@ -106,6 +145,16 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
         placeholder: "@kullaniciadi",
       },
       {
+        key: "taskTurnaround",
+        label:
+          "Verilen görevleri kaç gün içerisinde yerine getirebilirsiniz? (Kabul edilirseniz ve görevlerinizi yerine getirmezseniz atılacaksınızdır.)",
+        type: "textarea",
+        required: true,
+        minLength: 1,
+        maxLength: 500,
+        placeholder: "Örn. 2–3 gün içinde tamamlayabilirim.",
+      },
+      {
         key: "portfolioUrl",
         label: "Portfolyo veya örnek çalışma bağlantısı (isteğe bağlı)",
         type: "url",
@@ -113,12 +162,15 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
         maxLength: 500,
         placeholder: "https://...",
       },
+      commonAdditionalNotesField,
     ],
   },
   SAHA: {
     name: "Saha Operasyonları",
     description: "Katılımcı karşılama, yönlendirme ve etkinlik akışını üstlen.",
     fields: [
+      commonPhoneField,
+      commonGradeField,
       {
         key: "preferredRole",
         label: "Sahada hangi görevde yer almak istersin?",
@@ -134,13 +186,57 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
       },
       {
         key: "experience",
-        label: "Etkinlik veya saha deneyimini ve uygunluğunu anlat",
+        label: "Deneyimleriniz nelerdir?",
         type: "textarea",
         required: true,
-        minLength: 20,
+        minLength: 10,
         maxLength: 1200,
         placeholder: "Benzer etkinliklerdeki deneyiminden ve görev alabileceğin zamanlardan bahset.",
       },
+      commonAdditionalNotesField,
+    ],
+  },
+  PRESS: {
+    name: "Press (Fotoğraf ve Video)",
+    description: "Etkinlik günü fotoğraf, video çekimi ve görsel arşiv süreçlerini üstlen.",
+    fields: [
+      commonPhoneField,
+      commonGradeField,
+      {
+        key: "experience",
+        label: "Deneyimleriniz nelerdir?",
+        type: "textarea",
+        required: true,
+        minLength: 10,
+        maxLength: 1200,
+        placeholder: "Fotoğraf, video veya medya alanındaki deneyimlerini paylaş.",
+      },
+      {
+        key: "cameraModel",
+        label: "Kameranızın markası ve modeli nedir?",
+        type: "textarea",
+        required: true,
+        minLength: 2,
+        maxLength: 300,
+        placeholder: "Örn. Canon EOS R50, Sony A6400 vb.",
+      },
+      {
+        key: "equipment",
+        label: "Etkinlik günü getirebileceğiniz ekipmanlar neler? (Tripod, gimbal, bilgisayar vb.)",
+        type: "textarea",
+        required: false,
+        maxLength: 600,
+        placeholder: "Varsa yanında getirebileceğin ekipmanları yaz.",
+      },
+      {
+        key: "samplePhotoUrl",
+        label: "Kameranızı kullanarak çektiğiniz örnek fotoğraf bağlantısı (Google Drive vb.)",
+        type: "url",
+        required: true,
+        maxLength: 500,
+        placeholder: "https://drive.google.com/...",
+      },
+      commonAdditionalNotesField,
     ],
   },
   IT: {
@@ -149,6 +245,8 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
     taskNote:
       "Tasarım Görevi: Instagram hesabımızdaki tasarım temasından ilham alarak birer tane 3’lü post ve Badge (yaka kartı) hazırlayın.\n• BADGE (Yaka kartı): 9×12 cm boyutlarında (veya bu oranda piksel) olmalı, MediaNext zirvesinin ruhunu yansıtmalı. İsim yazabilir veya boş isim kutucuğu bırakabilirsiniz.\n• 3’LÜ POST TASARIMI: “Ekip başvurularımız kapanmıştır!” temalı 3’lü post tasarımı hazırlanmalı (piksel boyutu güncellenecek).\n• Yazı fontları: League Gothic, Barlow SemiCondensed.\n• Teslim: Konu başlığına “İsim Soyisim - MediaNext’27 IT member Başvuru Tasarımı” yazarak tezcanhayrunnisanur@gmail.com adresine Canva linki (öncelikli tavsiyedir) veya PDF formatında gönderin. Aksi takdirde başvurunuz geçersiz sayılacaktır.",
     fields: [
+      commonPhoneField,
+      commonGradeField,
       {
         key: "specialty",
         label: "Uzmanlık alanını seç",
@@ -199,30 +297,42 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
         maxLength: 200,
         placeholder: "Örn. Haftada 4–6 saat",
       },
+      commonAdditionalNotesField,
     ],
   },
   FINANS: {
     name: "Finans",
     description: "Bütçe, kaynak planlama ve finansal takip süreçlerini destekle.",
     fields: [
+      commonPhoneField,
+      commonGradeField,
       {
         key: "experience",
-        label: "Finans, muhasebe veya bütçe deneyimini anlat",
+        label: "Deneyimleriniz nelerdir?",
         type: "textarea",
         required: true,
-        minLength: 20,
+        minLength: 10,
         maxLength: 1200,
-        placeholder: "Daha önce yürüttüğün ilgili çalışmaları paylaş.",
+        placeholder: "Finans, sponsorluk veya bütçe alanındaki çalışmalarını paylaş.",
+      },
+      {
+        key: "sponsorship",
+        label: "Net olarak ayarlayabileceğiniz bir sponsorluk var mı?",
+        type: "textarea",
+        required: true,
+        minLength: 2,
+        maxLength: 1000,
+        placeholder: "Varsa firma veya detayları paylaş, yoksa 'Hayır' yazabilirsin.",
       },
       {
         key: "tools",
-        label: "Kullandığın raporlama veya bütçe araçları",
+        label: "Kullandığın raporlama veya bütçe araçları (isteğe bağlı)",
         type: "text",
-        required: true,
-        minLength: 2,
+        required: false,
         maxLength: 300,
         placeholder: "Örn. Excel, Google Sheets",
       },
+      commonAdditionalNotesField,
     ],
   },
   DELEGE: {

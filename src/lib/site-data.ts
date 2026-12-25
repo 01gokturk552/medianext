@@ -96,7 +96,7 @@ export const applicationInputSchema = baseApplicationInputSchema.superRefine(
           path: ["departmentAnswers", field.key],
           message: "Bu alan zorunludur.",
         });
-      } else if (answer.length < (field.minLength ?? 0)) {
+      } else if (answer.length > 0 && answer.length < (field.minLength ?? 0)) {
         context.addIssue({
           code: "custom",
           path: ["departmentAnswers", field.key],

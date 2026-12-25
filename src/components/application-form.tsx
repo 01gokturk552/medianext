@@ -177,7 +177,7 @@ export function ApplicationForm({
         />
       </label>
       <label className="form-wide">
-        Okul / çalışma alanı
+        Hangi okulda okuyorsunuz? (Kısaltma kullanmayınız)
         <input
           required
           minLength={2}
@@ -242,7 +242,7 @@ export function ApplicationForm({
         </label>
       ))}
       <label className="form-wide">
-        Bu departmana neden başvuruyorsun?
+        Ekibimize katılma motivasyonunuz nedir? (Min 50 kelime)
         <textarea
           required
           minLength={20}
