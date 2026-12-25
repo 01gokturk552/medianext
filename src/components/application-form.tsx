@@ -188,6 +188,14 @@ export function ApplicationForm({
           }
         />
       </label>
+      {selectedDepartment.taskNote && (
+        <div
+          className="application-policy-note form-wide"
+          style={{ whiteSpace: "pre-line" }}
+        >
+          {selectedDepartment.taskNote}
+        </div>
+      )}
       {selectedDepartment.fields.map((field) => (
         <label className="form-wide" key={field.key}>
           {field.label}

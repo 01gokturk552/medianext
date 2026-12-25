@@ -60,6 +60,7 @@ export type DepartmentAnswerField = {
 type ApplicationDepartmentDefinition = {
   name: string;
   description: string;
+  taskNote?: string;
   fields: readonly DepartmentAnswerField[];
 };
 
@@ -70,12 +71,39 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
     fields: [
       {
         key: "experience",
-        label: "İletişim, sosyal medya veya içerik üretimi deneyimini anlat",
+        label: "İletişim, sosyal medya, içerik üretimi ve ekip deneyimini anlat",
         type: "textarea",
         required: true,
         minLength: 20,
         maxLength: 1200,
-        placeholder: "Daha önce yaptığın işleri ve katkılarını paylaş.",
+        placeholder: "Daha önce yer aldığın ekipleri, yaptığın işleri ve katkılarını paylaş.",
+      },
+      {
+        key: "whyJoin",
+        label: "PR ekibine neden katılmak istiyorsun?",
+        type: "textarea",
+        required: true,
+        minLength: 20,
+        maxLength: 1200,
+        placeholder: "Seni bu ekibe başvurmaya iten motivasyonunu yaz.",
+      },
+      {
+        key: "prRole",
+        label: "Sence PR ekibi ne iş yapar?",
+        type: "textarea",
+        required: true,
+        minLength: 20,
+        maxLength: 1200,
+        placeholder: "PR ekibinin görev ve sorumluluklarına dair düşünceni paylaş.",
+      },
+      {
+        key: "instagram",
+        label: "Instagram hesabın",
+        type: "text",
+        required: true,
+        minLength: 2,
+        maxLength: 100,
+        placeholder: "@kullaniciadi",
       },
       {
         key: "portfolioUrl",
@@ -118,6 +146,8 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
   IT: {
     name: "Bilgi Teknolojileri",
     description: "Dijital altyapı, yazılım ve teknik destek süreçlerine katkı ver.",
+    taskNote:
+      "Tasarım Görevi: Instagram hesabımızdaki tasarım temasından ilham alarak birer tane 3’lü post ve Badge (yaka kartı) hazırlayın.\n• BADGE (Yaka kartı): 9×12 cm boyutlarında (veya bu oranda piksel) olmalı, MediaNext zirvesinin ruhunu yansıtmalı. İsim yazabilir veya boş isim kutucuğu bırakabilirsiniz.\n• 3’LÜ POST TASARIMI: “Ekip başvurularımız kapanmıştır!” temalı 3’lü post tasarımı hazırlanmalı (piksel boyutu güncellenecek).\n• Yazı fontları: League Gothic, Barlow SemiCondensed.\n• Teslim: Konu başlığına “İsim Soyisim - MediaNext’27 IT member Başvuru Tasarımı” yazarak tezcanhayrunnisanur@gmail.com adresine Canva linki (öncelikli tavsiyedir) veya PDF formatında gönderin. Aksi takdirde başvurunuz geçersiz sayılacaktır.",
     fields: [
       {
         key: "specialty",
@@ -129,6 +159,7 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
           "Web ve yazılım",
           "Görsel-işitsel ve sahne sistemleri",
           "Ağ ve teknik destek",
+          "Tasarım",
           "Diğer",
         ],
       },
@@ -140,6 +171,33 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
         minLength: 20,
         maxLength: 1200,
         placeholder: "Araçları, dilleri veya çözdüğün teknik işleri paylaş.",
+      },
+      {
+        key: "designApps",
+        label: "Tasarım için kullandığınız uygulamalar nelerdir? (Canva vb.)",
+        type: "text",
+        required: true,
+        minLength: 2,
+        maxLength: 300,
+        placeholder: "Örn. Canva, Figma, Adobe Photoshop",
+      },
+      {
+        key: "designDevices",
+        label: "Hangi cihazlardan tasarım yapıyorsunuz? (Bilgisayar, tablet, telefon vb.)",
+        type: "text",
+        required: true,
+        minLength: 2,
+        maxLength: 300,
+        placeholder: "Örn. Bilgisayar, tablet, telefon",
+      },
+      {
+        key: "weeklyTime",
+        label: "Haftada tasarım ekibi için ortalama ne kadar vakit ayırabilirsiniz?",
+        type: "text",
+        required: true,
+        minLength: 2,
+        maxLength: 200,
+        placeholder: "Örn. Haftada 4–6 saat",
       },
     ],
   },
