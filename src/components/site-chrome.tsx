@@ -118,6 +118,9 @@ export function SiteFooter() {
         BAŞA DÖN ↑
       </Link>
       <span className="copyright">© MEDIANEXT ZİRVESİ</span>
+      <Link className="back-top" href="/aydinlatma">
+        KVKK Aydınlatma Metni
+      </Link>
       <span className="footer-credit">
         Site tasarımı &amp; geliştirme:{" "}
         <a
