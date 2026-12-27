@@ -52,58 +52,75 @@ export function BasvuruIndexPage() {
               </strong>
             </div>
           </div>
-          {hasAnyOpen ? (
-            <div className="application-type-grid">
-              {showEkip && (
-                <Link className="application-type-card" href="/basvuru/ekip">
-                  <span className="application-number">EKİP / 01 — {String(openTeamCount).padStart(2, "0")}</span>
-                  <h3>Ekip başvurusu</h3>
-                  <p>
-                    MediaNext’i hayata geçiren ekibin bir parçası olmak için
-                    departmanını seç ve kendi sayfandan başvurunu tamamla.
-                  </p>
-                  <span className="card-link">
-                    Departman seç <span aria-hidden="true">↗</span>
-                  </span>
-                </Link>
-              )}
-              {showDelege && (
-                <Link className="application-type-card" href="/basvuru/delege">
-                  <span className="application-number">DELEGE / BİREYSEL</span>
-                  <h3>Delege başvurusu</h3>
-                  <p>
-                    Etkinlik delegesi olarak sahnede ve katılımcı deneyiminde yer
-                    almak için başvurunu tamamla.
-                  </p>
-                  <span className="card-link">
-                    Başvur <span aria-hidden="true">↗</span>
-                  </span>
-                </Link>
-              )}
-              {showDelegasyon && (
-                <Link className="application-type-card" href="/basvuru/delegasyon">
-                  <span className="application-number">DELEGASYON / OKUL</span>
-                  <h3>Delegasyon başvurusu</h3>
-                  <p>
-                    Okul veya topluluk olarak toplu delegasyon başvurusu yapmak
-                    için formu doldur.
-                  </p>
-                  <span className="card-link">
-                    Başvur <span aria-hidden="true">↗</span>
-                  </span>
-                </Link>
-              )}
-            </div>
-          ) : (
-            <div className="application-type-card" style={{ maxWidth: "560px" }}>
-              <span className="application-number">DURUM / KAPALI</span>
-              <h3>Başvurular şu anda kapalı.</h3>
+          <div className="application-type-grid">
+            <Link className="application-type-card" href="/basvuru/ekip">
+              <span className="application-number">
+                EKİP / 01 — {String(Math.max(openTeamCount, 0)).padStart(2, "0")}
+                <span className={`status-badge ${showEkip ? "is-open" : "is-closed"}`}>
+                  {showEkip ? "AÇIK" : "KAPALI"}
+                </span>
+              </span>
+              <h3>Ekip başvurusu</h3>
               <p>
-                Yeni başvuru dönemleri açıldığında bu sayfadan ve duyurular
-                bölümünden bilgilendirme yapılacaktır.
+                MediaNext’i hayata geçiren ekibin bir parçası olmak için
+                departmanını seç ve kendi sayfandan başvurunu tamamla.
               </p>
-            </div>
-          )}
+              <span className="card-link">
+                {showEkip ? "Departman seç" : "Durumu gör"}{" "}
+                <span aria-hidden="true">↗</span>
+              </span>
+            </Link>
+            <Link className="application-type-card" href="/basvuru/delege">
+              <span className="application-number">
+                DELEGE / BİREYSEL
+                <span className={`status-badge ${showDelege ? "is-open" : "is-closed"}`}>
+                  {showDelege ? "AÇIK" : "KAPALI"}
+                </span>
+              </span>
+              <h3>Delege başvurusu</h3>
+              <p>
+                Etkinlik delegesi olarak sahnede ve katılımcı deneyiminde yer
+                almak için başvurunu tamamla.
+              </p>
+              <span className="card-link">
+                {showDelege ? "Başvur" : "Durumu gör"}{" "}
+                <span aria-hidden="true">↗</span>
+              </span>
+            </Link>
+            <Link className="application-type-card" href="/basvuru/delegasyon">
+              <span className="application-number">
+                DELEGASYON / OKUL
+                <span className={`status-badge ${showDelegasyon ? "is-open" : "is-closed"}`}>
+                  {showDelegasyon ? "AÇIK" : "KAPALI"}
+                </span>
+              </span>
+              <h3>Delegasyon başvurusu</h3>
+              <p>
+                Okul veya topluluk olarak 5–20 kişilik toplu delegasyon
+                başvurusu yapmak için formu doldur.
+              </p>
+              <span className="card-link">
+                {showDelegasyon ? "Başvur" : "Durumu gör"}{" "}
+                <span aria-hidden="true">↗</span>
+              </span>
+            </Link>
+          </div>
+          <div className="contact-card" style={{ marginTop: "20px", maxWidth: "640px" }}>
+            <span className="contact-card-label">TAKİP &amp; QR KOD</span>
+            <strong>Başvuru durumunu kontrol et</strong>
+            <span className="contact-card-note" style={{ display: "block", marginTop: "6px" }}>
+              Başvuru sonrası verilen takip koduyla değerlendirme durumunu ve
+              kabul edildiğinde giriş QR kodlarını (delegasyonda kişi başı ayrı)
+              görüntüleyebilirsin.
+            </span>
+            <Link
+              className="button button-dark"
+              href="/basvuru/takip"
+              style={{ marginTop: "14px", width: "fit-content" }}
+            >
+              Başvuru Takip Sayfası ↗
+            </Link>
+          </div>
           <p className="application-note">
             <span className="live-dot" /> Başvurular yalnızca değerlendirme
             amacıyla kullanılır.

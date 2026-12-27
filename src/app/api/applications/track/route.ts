@@ -9,6 +9,19 @@ const statusLabels: Record<string, string> = {
   rejected: "Olumsuz sonuçlandı",
 };
 
+type DelegationParticipant = {
+  fullName: string;
+  email?: string;
+  grade?: string;
+  trackingCode: string;
+};
+
+type DepartmentAnswers = {
+  applicationType?: string;
+  organizationName?: string;
+  participants?: DelegationParticipant[];
+};
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const rawCode = (url.searchParams.get("code") ?? "").trim().toUpperCase();
@@ -23,9 +36,17 @@ export async function GET(request: Request) {
   try {
     const sql = getSql();
     const rows = await sql`
-      SELECT id, full_name, department, status, created_at
+      SELECT id, full_name, department, interest_area, status, created_at, department_answers, tracking_code
       FROM applications
       WHERE upper(tracking_code) = ${rawCode}
+         OR (
+           department_answers ? 'participants'
+           AND EXISTS (
+             SELECT 1
+             FROM jsonb_array_elements(department_answers->'participants') AS p
+             WHERE upper(p->>'trackingCode') = ${rawCode}
+           )
+         )
       LIMIT 1
     `;
     const row = rows[0];
@@ -39,18 +60,50 @@ export async function GET(request: Request) {
     const status = String(row.status);
     const id = String(row.id);
     const origin = url.origin;
+    const answers = (row.department_answers ?? {}) as DepartmentAnswers;
+    const isDelegation =
+      answers.applicationType === "delegation" &&
+      Array.isArray(answers.participants);
+
+    const matchedParticipant = isDelegation
+      ? answers.participants?.find(
+          (p) => p.trackingCode?.toUpperCase() === rawCode,
+        )
+      : undefined;
+
+    const participants = isDelegation
+      ? (matchedParticipant ? [matchedParticipant] : answers.participants ?? []).map(
+          (p) => ({
+            fullName: String(p.fullName),
+            trackingCode: String(p.trackingCode).toUpperCase(),
+            qrUrl:
+              status === "accepted"
+                ? `${origin}/kapi/${id}?p=${encodeURIComponent(p.trackingCode)}`
+                : null,
+          }),
+        )
+      : undefined;
 
     return Response.json({
       trackingCode: rawCode,
-      fullName: String(row.full_name),
-      department: row.department ? String(row.department) : null,
+      fullName: matchedParticipant
+        ? matchedParticipant.fullName
+        : String(row.full_name),
+      organizationName: isDelegation ? answers.organizationName ?? null : null,
+      department: isDelegation
+        ? "DELEGASYON"
+        : row.department
+          ? String(row.department)
+          : null,
       status,
       statusLabel: statusLabels[status] ?? status,
       createdAt:
         row.created_at instanceof Date
           ? row.created_at.toISOString()
           : String(row.created_at),
-      qrUrl: status === "accepted" ? `${origin}/kapi/${id}` : null,
+      qrUrl:
+        status === "accepted" && !isDelegation ? `${origin}/kapi/${id}` : null,
+      participants,
     });
   } catch (error) {
     console.error("Failed to track application.", error);

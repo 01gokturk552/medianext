@@ -214,6 +214,56 @@ export function SiteHeader() {
           <span className="nav-label">Başvur</span>
         </Link>
       </nav>
+      <nav className="mobile-bottom-bar" aria-label="Hızlı erişim">
+        <Link
+          href="/basvuru"
+          aria-current={pathname.startsWith("/basvuru") ? "page" : undefined}
+        >
+          <span className="nav-icon">{applyIcon}</span>
+          <span>Başvur</span>
+        </Link>
+        <Link
+          href="/"
+          aria-current={pathname === "/" ? "page" : undefined}
+        >
+          <span className="nav-icon">{navLinks[0].icon}</span>
+          <span>Ana</span>
+        </Link>
+        <Link
+          href="/duyurular"
+          aria-current={pathname.startsWith("/duyurular") ? "page" : undefined}
+        >
+          <span className="nav-icon">{navLinks[2].icon}</span>
+          <span>Duyuru</span>
+        </Link>
+        <Link
+          href="/program"
+          aria-current={pathname.startsWith("/program") ? "page" : undefined}
+        >
+          <span className="nav-icon">{navLinks[3].icon}</span>
+          <span>Program</span>
+        </Link>
+        <Link
+          href="/feedback"
+          aria-current={pathname.startsWith("/feedback") ? "page" : undefined}
+        >
+          <svg {...iconProps}>
+            <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" />
+          </svg>
+          <span>Puanla</span>
+        </Link>
+        <button
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="site-nav"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <svg {...iconProps}>
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <span>Menü</span>
+        </button>
+      </nav>
     </header>
   );
 }

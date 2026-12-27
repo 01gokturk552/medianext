@@ -29,16 +29,40 @@ export default function SoruKutusuPage() {
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
+  const [allItems, setAllItems] = useState<MessageItem[]>([]);
+
   useEffect(() => {
     const controller = new AbortController();
-    const qs =
-      filter === "Tümü" ? "" : `?category=${encodeURIComponent(filter)}`;
-    fetch(`/api/messages${qs}`, { signal: controller.signal, cache: "no-store" })
+    fetch("/api/messages", { signal: controller.signal, cache: "no-store" })
       .then((res) => (res.ok ? res.json() : { items: [] }))
-      .then((data) => setItems(Array.isArray(data?.items) ? data.items : []))
+      .then((data) => {
+        const list = Array.isArray(data?.items) ? data.items : [];
+        setAllItems(list);
+      })
       .catch(() => undefined);
     return () => controller.abort();
-  }, [filter]);
+  }, []);
+
+  useEffect(() => {
+    if (filter === "Tümü") {
+      setItems(allItems);
+    } else {
+      setItems(allItems.filter((item) => item.category === filter));
+    }
+  }, [filter, allItems]);
+
+  const countFor = (cat: string) =>
+    cat === "Tümü"
+      ? allItems.length
+      : allItems.filter((item) => item.category === cat).length;
+
+  const charRatio = Math.min(100, Math.round((message.length / 600) * 100));
+  const charColor =
+    message.length >= 580
+      ? "#ef7b7b"
+      : message.length >= 500
+        ? "#e8b48f"
+        : "var(--accent, #ffffff)";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -109,7 +133,10 @@ export default function SoruKutusuPage() {
               ))}
             </div>
             <label className="form-wide">
-              Mesajın ({message.length} / 600 karakter)
+              <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                <span>Mesajın</span>
+                <small style={{ color: charColor }}>{message.length} / 600 karakter</small>
+              </span>
               <textarea
                 required
                 minLength={3}
@@ -119,6 +146,28 @@ export default function SoruKutusuPage() {
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Düşünceni, sorunu veya anını paylaş..."
               />
+              <span
+                aria-hidden="true"
+                style={{
+                  display: "block",
+                  height: "3px",
+                  width: "100%",
+                  background: "var(--line)",
+                  marginTop: "6px",
+                  borderRadius: "2px",
+                  overflow: "hidden",
+                }}
+              >
+                <span
+                  style={{
+                    display: "block",
+                    height: "100%",
+                    width: `${charRatio}%`,
+                    background: charColor,
+                    transition: "width 120ms ease",
+                  }}
+                />
+              </span>
             </label>
             <label className="honeypot-field" aria-hidden="true">
               Website
@@ -158,7 +207,7 @@ export default function SoruKutusuPage() {
                 onClick={() => setFilter(cat)}
                 style={{ padding: "6px 12px", fontSize: "0.85rem" }}
               >
-                {cat}
+                {cat} ({countFor(cat)})
               </button>
             ))}
           </div>

@@ -290,3 +290,78 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--accent);
 .mission-list { margin: 0 0 18px; padding-left: 22px; display: grid; gap: 12px; }
 .mission-list li { color: var(--muted); font-size: 15px; line-height: 1.7; }
 .mission-list li::marker { color: var(--accent); }
+
+/* Mobile quick-access bottom bar */
+.mobile-bottom-bar { display: none; }
+@media (max-width: 800px) {
+  .mobile-bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: center;
+    height: 62px;
+    padding: 4px 6px env(safe-area-inset-bottom, 0px);
+    background: rgba(14, 14, 16, 0.96);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+  .mobile-bottom-bar a,
+  .mobile-bottom-bar button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    height: 100%;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 600 9px/1 var(--mono);
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .mobile-bottom-bar a[aria-current="page"],
+  .mobile-bottom-bar a:hover,
+  .mobile-bottom-bar button:hover {
+    color: var(--white);
+  }
+  .mobile-bottom-bar svg {
+    width: 18px;
+    height: 18px;
+  }
+  body {
+    padding-bottom: 66px;
+  }
+}
+
+/* Status badges & subpage tabs */
+.status-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font: 700 9px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+}
+.status-badge.is-open {
+  color: #93d5aa;
+  border: 1px solid #315941;
+  background: rgba(49, 89, 65, 0.25);
+}
+.status-badge.is-closed {
+  color: #efaf91;
+  border: 1px solid #76323a;
+  background: rgba(118, 50, 58, 0.25);
+}
+.subpage-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 28px;
+}

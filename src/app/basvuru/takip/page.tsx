@@ -5,14 +5,22 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
+type ParticipantTrack = {
+  fullName: string;
+  trackingCode: string;
+  qrUrl: string | null;
+};
+
 type TrackResult = {
   trackingCode: string;
   fullName: string;
+  organizationName?: string | null;
   department: string | null;
   status: string;
   statusLabel: string;
   createdAt: string;
   qrUrl: string | null;
+  participants?: ParticipantTrack[];
 };
 
 export default function BasvuruTakipPage() {
@@ -21,6 +29,9 @@ export default function BasvuruTakipPage() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<TrackResult | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState("");
+  const [participantQrs, setParticipantQrs] = useState<Record<string, string>>(
+    {},
+  );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,20 +39,32 @@ export default function BasvuruTakipPage() {
     setError("");
     setResult(null);
     setQrDataUrl("");
+    setParticipantQrs({});
 
     try {
       const response = await fetch(
         `/api/applications/track?code=${encodeURIComponent(code.trim())}`,
         { cache: "no-store" },
       );
-      const data = await response.json();
+      const data = (await response.json()) as TrackResult & { error?: string };
       if (!response.ok) {
         throw new Error(data?.error ?? "Başvuru sorgulanamadı.");
       }
-      setResult(data as TrackResult);
+      setResult(data);
       if (data.qrUrl) {
         const url = await QRCode.toDataURL(String(data.qrUrl), { width: 220 });
         setQrDataUrl(url);
+      }
+      if (Array.isArray(data.participants) && data.participants.length > 0) {
+        const map: Record<string, string> = {};
+        for (const p of data.participants) {
+          if (p.qrUrl) {
+            map[p.trackingCode] = await QRCode.toDataURL(p.qrUrl, {
+              width: 180,
+            });
+          }
+        }
+        setParticipantQrs(map);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Başvuru sorgulanamadı.");
@@ -109,15 +132,17 @@ export default function BasvuruTakipPage() {
           {result && (
             <div
               className="contact-card"
-              style={{ maxWidth: "560px", marginTop: "24px" }}
+              style={{ maxWidth: "760px", marginTop: "24px" }}
             >
               <span className="contact-card-label">
                 {result.department ?? "GENEL"} · {result.trackingCode}
               </span>
               <strong>{result.statusLabel}</strong>
               <span className="contact-card-note">
-                {result.fullName} ·{" "}
-                {new Date(result.createdAt).toLocaleDateString("tr-TR")}
+                {result.organizationName
+                  ? `${result.organizationName} (${result.fullName})`
+                  : result.fullName}{" "}
+                · {new Date(result.createdAt).toLocaleDateString("tr-TR")}
               </span>
               {qrDataUrl && (
                 <div style={{ marginTop: "16px" }}>
@@ -126,18 +151,63 @@ export default function BasvuruTakipPage() {
                     alt="Etkinlik giriş QR kodu"
                     width={220}
                     height={220}
-                    style={{ borderRadius: "8px", background: "#fff", padding: "8px" }}
+                    style={{
+                      borderRadius: "8px",
+                      background: "#fff",
+                      padding: "8px",
+                    }}
                   />
-                  <span className="contact-card-note" style={{ display: "block", marginTop: "8px" }}>
+                  <span
+                    className="contact-card-note"
+                    style={{ display: "block", marginTop: "8px" }}
+                  >
                     Etkinlik günü girişte bu QR kodu görevliye gösterebilirsin.
                   </span>
+                </div>
+              )}
+              {result.participants && result.participants.length > 0 && (
+                <div
+                  className="contact-grid"
+                  style={{ marginTop: "20px", gap: "12px" }}
+                >
+                  {result.participants.map((p) => (
+                    <div
+                      key={p.trackingCode}
+                      className="contact-card"
+                      style={{ padding: "14px" }}
+                    >
+                      <span className="contact-card-label">
+                        {p.trackingCode}
+                      </span>
+                      <strong>{p.fullName}</strong>
+                      {participantQrs[p.trackingCode] ? (
+                        <img
+                          src={participantQrs[p.trackingCode]}
+                          alt={`${p.fullName} giriş QR kodu`}
+                          width={160}
+                          height={160}
+                          style={{
+                            marginTop: "10px",
+                            borderRadius: "8px",
+                            background: "#fff",
+                            padding: "6px",
+                          }}
+                        />
+                      ) : (
+                        <span className="contact-card-note">
+                          QR kod başvuru kabul edildiğinde burada görünecek.
+                        </span>
+                      )}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
           )}
 
           <p className="contact-footer-note">
-            Henüz başvurmadın mı? <Link href="/basvuru">Başvuru sayfasına dön ↗</Link>
+            Henüz başvurmadın mı?{" "}
+            <Link href="/basvuru">Başvuru sayfasına dön ↗</Link>
           </p>
         </section>
       </main>

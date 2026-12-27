@@ -107,6 +107,46 @@ export default function IletisimPage() {
                 MediaNext ekibine katılmak için başvuru sayfamızı kullan
               </span>
             </Link>
+            <a
+              className="contact-card"
+              href="mailto:info@medianextzirve.com.tr"
+            >
+              <span className="contact-card-label">GENEL İLETİŞİM</span>
+              <strong>info@medianextzirve.com.tr</strong>
+              <span className="contact-card-note">
+                Genel sorular ve etkinlik bilgileri için
+              </span>
+            </a>
+            <a
+              className="contact-card"
+              href="mailto:pr@medianextzirve.com.tr"
+            >
+              <span className="contact-card-label">SPONSORLUK &amp; PR</span>
+              <strong>pr@medianextzirve.com.tr</strong>
+              <span className="contact-card-note">
+                İş birliği, sponsorluk ve basın iletişimi için
+              </span>
+            </a>
+            <a
+              className="contact-card"
+              href="mailto:finans@medianextzirve.com.tr"
+            >
+              <span className="contact-card-label">FİNANS</span>
+              <strong>finans@medianextzirve.com.tr</strong>
+              <span className="contact-card-note">
+                Ücret, ödeme ve delegasyon işlemleri için
+              </span>
+            </a>
+            <a
+              className="contact-card"
+              href="mailto:ik@medianextzirve.com.tr"
+            >
+              <span className="contact-card-label">İNSAN KAYNAKLARI</span>
+              <strong>ik@medianextzirve.com.tr</strong>
+              <span className="contact-card-note">
+                Ekip başvuruları ve insan kaynakları süreçleri için
+              </span>
+            </a>
           </div>
 
           <form

@@ -9,8 +9,9 @@ const categories = [
   "Tümü",
   "Genel",
   "Delege",
+  "Delegasyon",
   "Ekip",
-  "PR",
+  "İletişim ve PR",
   "Saha",
   "Press",
   "IT",
@@ -18,16 +19,29 @@ const categories = [
   "İK",
 ] as const;
 
+const categoryKeywords: Record<(typeof categories)[number], string[]> = {
+  Tümü: [],
+  Genel: [],
+  Delege: ["delege"],
+  Delegasyon: ["delegasyon"],
+  Ekip: ["ekip", "departman"],
+  "İletişim ve PR": ["iletisim ve pr", "iletişim ve pr", " pr ", "(pr)", "pr ekip", "pr departman"],
+  Saha: ["saha"],
+  Press: ["press", "basın", "basin"],
+  IT: [" it ", "(it)", "it ekip", "tasarım", "yazılım"],
+  Finans: ["finans", "sponsor"],
+  İK: ["ik", "i̇k", "insan kaynakları", "insan kaynaklari"],
+};
+
 function matchesCategory(
   category: (typeof categories)[number],
   title: string,
   body: string,
   authorLabel: string,
 ) {
-  if (category === "Tümü") return true;
-  const text = `${title} ${body} ${authorLabel}`.toLocaleLowerCase("tr-TR");
-  if (category === "Genel") return true;
-  return text.includes(category.toLocaleLowerCase("tr-TR"));
+  if (category === "Tümü" || category === "Genel") return true;
+  const text = ` ${title} ${body} ${authorLabel} `.toLocaleLowerCase("tr-TR");
+  return categoryKeywords[category].some((kw) => text.includes(kw));
 }
 
 export default function DuyurularPage() {
