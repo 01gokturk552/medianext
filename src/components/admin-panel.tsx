@@ -12,6 +12,7 @@ import {
   PrInventoryModule,
   PrVideosModule,
 } from "@/components/panel-modules";
+import { CommunityAdminModule } from "@/components/community-admin-module";
 import {
   applicationDepartments,
   applicationDepartmentIds,
@@ -84,6 +85,7 @@ type PanelSection =
   | "depot"
   | "mail-ik"
   | "mail-finans"
+  | "community"
   | "qr"
   | "team"
   | "speakers"
@@ -96,6 +98,7 @@ const allSections: { id: PanelSection; label: string }[] = [
   { id: "settings", label: "Etkinlik ayarları" },
   { id: "announcements", label: "Duyurular" },
   { id: "applications", label: "Ekip başvuruları" },
+  { id: "community", label: "Topluluk & Mesajlar" },
   { id: "team", label: "Ekibimiz" },
   { id: "speakers", label: "Konuşmacılar" },
   { id: "sponsors", label: "Sponsorlar" },
@@ -173,7 +176,7 @@ export default function AdminPanel({
         ),
         ...moduleSections,
         ...allSections.filter((section) =>
-          ["team", "speakers", "sponsors", "members"].includes(section.id),
+          ["community", "team", "speakers", "sponsors", "members"].includes(section.id),
         ),
       ]
     : [
@@ -656,6 +659,8 @@ export default function AdminPanel({
           )}
 
           {!loading && activeSection === "qr" && <QrScanner />}
+
+          {!loading && activeSection === "community" && <CommunityAdminModule />}
 
           {!loading && activeSection === "applications" && (
             <div className="admin-stack">
