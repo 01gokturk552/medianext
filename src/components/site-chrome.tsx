@@ -3,17 +3,115 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-const navLinks = [
-  { href: "/", label: "Ana sayfa" },
-  { href: "/hakkimizda", label: "Hakkımızda" },
-  { href: "/duyurular", label: "Duyurular" },
-  { href: "/program", label: "Program" },
-  { href: "/ekipler", label: "Ekipler" },
-  { href: "/sss", label: "SSS" },
-  { href: "/iletisim", label: "İletişim" },
+type NavItem = {
+  href: string;
+  label: string;
+  icon: ReactNode;
+};
+
+const iconProps = {
+  width: 20,
+  height: 20,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true as const,
+};
+
+const navLinks: NavItem[] = [
+  {
+    href: "/",
+    label: "Ana sayfa",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5 9.5V20h14V9.5" />
+      </svg>
+    ),
+  },
+  {
+    href: "/hakkimizda",
+    label: "Hakkımızda",
+    icon: (
+      <svg {...iconProps}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5" />
+        <circle cx="12" cy="7.5" r="0.5" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    href: "/duyurular",
+    label: "Duyurular",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M4 11v2a2 2 0 0 0 2 2h2l5 4V5L8 9H6a2 2 0 0 0-2 2Z" />
+        <path d="M17 9a4 4 0 0 1 0 6" />
+      </svg>
+    ),
+  },
+  {
+    href: "/program",
+    label: "Program",
+    icon: (
+      <svg {...iconProps}>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+      </svg>
+    ),
+  },
+  {
+    href: "/ekipler",
+    label: "Ekipler",
+    icon: (
+      <svg {...iconProps}>
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3 19a6 6 0 0 1 12 0" />
+        <circle cx="17" cy="9" r="2.5" />
+        <path d="M15.5 14a5 5 0 0 1 5.5 5" />
+      </svg>
+    ),
+  },
+  {
+    href: "/sss",
+    label: "SSS",
+    icon: (
+      <svg {...iconProps}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8" />
+        <circle cx="12" cy="16.5" r="0.5" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    href: "/iletisim",
+    label: "İletişim",
+    icon: (
+      <svg {...iconProps}>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m3 7 9 6 9-6" />
+      </svg>
+    ),
+  },
 ];
+
+const adminIcon = (
+  <svg {...iconProps}>
+    <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4Z" />
+  </svg>
+);
+
+const applyIcon = (
+  <svg {...iconProps}>
+    <path d="M7 17 17 7" />
+    <path d="M9 7h8v8" />
+  </svg>
+);
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -43,7 +141,12 @@ export function SiteHeader() {
 
   return (
     <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
-      <Link className="wordmark" href="/" aria-label="MediaNext ana sayfa">
+      <Link
+        className="wordmark"
+        href="/"
+        aria-label="MediaNext ana sayfa"
+        title="MediaNext Zirvesi"
+      >
         <Image
           className="brand-logo"
           src="/medianext-logo.png"
@@ -76,27 +179,39 @@ export function SiteHeader() {
           <Link
             key={link.href}
             href={link.href}
+            data-label={link.label}
+            title={link.label}
+            aria-label={link.label}
             aria-current={pathname === link.href ? "page" : undefined}
             onClick={() => setMenuOpen(false)}
           >
-            {link.label}
+            <span className="nav-icon">{link.icon}</span>
+            <span className="nav-label">{link.label}</span>
           </Link>
         ))}
         {adminAllowed && (
           <Link
             className="nav-admin"
             href="/admin"
+            data-label="Admin panel"
+            title="Admin panel"
+            aria-label="Admin panel"
             onClick={() => setMenuOpen(false)}
           >
-            Admin panel
+            <span className="nav-icon">{adminIcon}</span>
+            <span className="nav-label">Admin panel</span>
           </Link>
         )}
         <Link
           className="nav-cta"
           href="/basvuru"
+          data-label="Başvur"
+          title="Başvur"
+          aria-label="Başvur"
           onClick={() => setMenuOpen(false)}
         >
-          Başvur <span aria-hidden="true">↗</span>
+          <span className="nav-icon">{applyIcon}</span>
+          <span className="nav-label">Başvur</span>
         </Link>
       </nav>
     </header>
