@@ -10,11 +10,21 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { usePublicSiteData } from "@/components/use-public-site";
 import {
   applicationDepartments,
+  applicationDepartmentIds,
   type ApplicationDepartmentId,
 } from "@/lib/content-types";
 
 export function BasvuruIndexPage() {
   const { site } = usePublicSiteData();
+  const controls = site.settings.controls;
+  const closedDepartments = controls?.closedDepartments ?? [];
+  const openTeamCount = applicationDepartmentIds.filter(
+    (id) => id !== "DELEGE" && !closedDepartments.includes(id),
+  ).length;
+  const showEkip = site.settings.applicationOpen && openTeamCount > 0;
+  const showDelege = controls?.delegateOpen !== false;
+  const showDelegasyon = controls?.delegationOpen !== false;
+  const hasAnyOpen = showEkip || showDelege || showDelegasyon;
 
   return (
     <>
@@ -42,30 +52,58 @@ export function BasvuruIndexPage() {
               </strong>
             </div>
           </div>
-          <div className="application-type-grid">
-            <Link className="application-type-card" href="/basvuru/ekip">
-              <span className="application-number">EKİP / 01 — 05</span>
-              <h3>Ekip başvurusu</h3>
+          {hasAnyOpen ? (
+            <div className="application-type-grid">
+              {showEkip && (
+                <Link className="application-type-card" href="/basvuru/ekip">
+                  <span className="application-number">EKİP / 01 — {String(openTeamCount).padStart(2, "0")}</span>
+                  <h3>Ekip başvurusu</h3>
+                  <p>
+                    MediaNext’i hayata geçiren ekibin bir parçası olmak için
+                    departmanını seç ve kendi sayfandan başvurunu tamamla.
+                  </p>
+                  <span className="card-link">
+                    Departman seç <span aria-hidden="true">↗</span>
+                  </span>
+                </Link>
+              )}
+              {showDelege && (
+                <Link className="application-type-card" href="/basvuru/delege">
+                  <span className="application-number">DELEGE / BİREYSEL</span>
+                  <h3>Delege başvurusu</h3>
+                  <p>
+                    Etkinlik delegesi olarak sahnede ve katılımcı deneyiminde yer
+                    almak için başvurunu tamamla.
+                  </p>
+                  <span className="card-link">
+                    Başvur <span aria-hidden="true">↗</span>
+                  </span>
+                </Link>
+              )}
+              {showDelegasyon && (
+                <Link className="application-type-card" href="/basvuru/delegasyon">
+                  <span className="application-number">DELEGASYON / OKUL</span>
+                  <h3>Delegasyon başvurusu</h3>
+                  <p>
+                    Okul veya topluluk olarak toplu delegasyon başvurusu yapmak
+                    için formu doldur.
+                  </p>
+                  <span className="card-link">
+                    Başvur <span aria-hidden="true">↗</span>
+                  </span>
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="application-type-card" style={{ maxWidth: "560px" }}>
+              <span className="application-number">DURUM / KAPALI</span>
+              <h3>Başvurular şu anda kapalı.</h3>
               <p>
-                MediaNext’i hayata geçiren ekibin bir parçası olmak için
-                departmanını seç ve kendi sayfandan başvurunu tamamla.
+                Yeni başvuru dönemleri açıldığında bu sayfadan ve duyurular
+                bölümünden bilgilendirme yapılacaktır.
               </p>
-              <span className="card-link">
-                Departman seç <span aria-hidden="true">↗</span>
-              </span>
-            </Link>
-            <Link className="application-type-card" href="/basvuru/delege">
-              <span className="application-number">DELEGE / 06</span>
-              <h3>Delege başvurusu</h3>
-              <p>
-                Etkinlik delegatesi olarak sahnede ve katılımcı deneyiminde yer
-                almak için başvurunu tamamla.
-              </p>
-              <span className="card-link">
-                Başvur <span aria-hidden="true">↗</span>
-              </span>
-            </Link>
-          </div>
+            </div>
+          )}
           <p className="application-note">
             <span className="live-dot" /> Başvurular yalnızca değerlendirme
             amacıyla kullanılır.
@@ -80,6 +118,11 @@ export function BasvuruIndexPage() {
 
 export function BasvuruEkipPage() {
   const { site } = usePublicSiteData();
+  const closedDepartments = site.settings.controls?.closedDepartments ?? [];
+  const openTeamCount = applicationDepartmentIds.filter(
+    (id) => id !== "DELEGE" && !closedDepartments.includes(id),
+  ).length;
+  const ekipOpen = site.settings.applicationOpen && openTeamCount > 0;
 
   return (
     <>
@@ -109,7 +152,9 @@ export function BasvuruEkipPage() {
           </div>
           <div className="application-layout">
             <div className="application-intro">
-              <span className="application-number">EKİP / 01 — 05</span>
+              <span className="application-number">
+                EKİP / {String(openTeamCount).padStart(2, "0")} AÇIK DEPARTMAN
+              </span>
               <h3>Ekibin parçası ol.</h3>
               <p>
                 Sana en uygun departmanı seç. Her ekip için ayrı sorularla
@@ -123,7 +168,13 @@ export function BasvuruEkipPage() {
                 görüntülenir.
               </p>
             </div>
-            <DepartmentPicker />
+            {ekipOpen ? (
+              <DepartmentPicker closedDepartments={closedDepartments} />
+            ) : (
+              <div className="application-policy-note">
+                Ekip başvuruları şu anda açık değil.
+              </div>
+            )}
           </div>
         </section>
       </main>
@@ -136,6 +187,7 @@ export function BasvuruEkipPage() {
 export function BasvuruDelegePage() {
   const { site, siteError } = usePublicSiteData();
   const departmentInfo = applicationDepartments.DELEGE;
+  const delegateOpen = site.settings.controls?.delegateOpen !== false;
 
   return (
     <>
@@ -165,7 +217,7 @@ export function BasvuruDelegePage() {
           </div>
           <div className="application-layout">
             <div className="application-intro">
-              <span className="application-number">DELEGE / 06</span>
+              <span className="application-number">DELEGE / BİREYSEL</span>
               <h3>{departmentInfo.name}</h3>
               <p>{departmentInfo.description}</p>
               <p className="application-private-note">
@@ -174,11 +226,17 @@ export function BasvuruDelegePage() {
                 dönebilirsin.
               </p>
             </div>
-            <ApplicationForm
-              site={site}
-              siteError={siteError}
-              department="DELEGE"
-            />
+            {delegateOpen ? (
+              <ApplicationForm
+                site={site}
+                siteError={siteError}
+                department="DELEGE"
+              />
+            ) : (
+              <div className="application-policy-note">
+                Delege başvuruları şu anda kapalı.
+              </div>
+            )}
           </div>
         </section>
       </main>
@@ -195,6 +253,8 @@ export function BasvuruDepartmentPage({
 }) {
   const { site, siteError } = usePublicSiteData();
   const departmentInfo = applicationDepartments[department];
+  const isClosed =
+    site.settings.controls?.closedDepartments?.includes(department) ?? false;
 
   return (
     <>
@@ -233,11 +293,17 @@ export function BasvuruDepartmentPage({
                 seçim yapabilirsin.
               </p>
             </div>
-            <ApplicationForm
-              site={site}
-              siteError={siteError}
-              department={department}
-            />
+            {isClosed ? (
+              <div className="application-policy-note">
+                Bu departmanın başvuruları şu anda kapalı.
+              </div>
+            ) : (
+              <ApplicationForm
+                site={site}
+                siteError={siteError}
+                department={department}
+              />
+            )}
           </div>
         </section>
       </main>

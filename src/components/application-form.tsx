@@ -41,30 +41,38 @@ export function formatDeadline(value: string) {
   });
 }
 
-export function DepartmentPicker() {
+export function DepartmentPicker({
+  closedDepartments = [],
+}: {
+  closedDepartments?: string[];
+}) {
+  const closedSet = new Set(closedDepartments);
   return (
     <div className="department-grid">
       {applicationDepartmentIds
-        .filter((departmentId) => departmentId !== "DELEGE")
+        .filter(
+          (departmentId) =>
+            departmentId !== "DELEGE" && !closedSet.has(departmentId),
+        )
         .map((departmentId) => {
-        const department = applicationDepartments[departmentId];
-        return (
-          <Link
-            className="department-card"
-            href={`/basvuru/${departmentId}`}
-            key={departmentId}
-          >
-            <span className="department-code">{departmentId}</span>
-            <span className="department-option-copy">
-              <strong>{department.name}</strong>
-              <small>{department.description}</small>
-            </span>
-            <span className="department-arrow" aria-hidden="true">
-              ↗
-            </span>
-          </Link>
-        );
-      })}
+          const department = applicationDepartments[departmentId];
+          return (
+            <Link
+              className="department-card"
+              href={`/basvuru/${departmentId}`}
+              key={departmentId}
+            >
+              <span className="department-code">{departmentId}</span>
+              <span className="department-option-copy">
+                <strong>{department.name}</strong>
+                <small>{department.description}</small>
+              </span>
+              <span className="department-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </Link>
+          );
+        })}
     </div>
   );
 }

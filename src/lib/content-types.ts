@@ -1,3 +1,17 @@
+export type ApplicationControls = {
+  delegateOpen: boolean;
+  delegationOpen: boolean;
+  feedbackOpen: boolean;
+  closedDepartments: string[];
+};
+
+export const defaultApplicationControls: ApplicationControls = {
+  delegateOpen: true,
+  delegationOpen: true,
+  feedbackOpen: true,
+  closedDepartments: [],
+};
+
 export type SiteSettings = {
   eventDate: string;
   venue: string;
@@ -5,6 +19,7 @@ export type SiteSettings = {
   applicationDeadline: string;
   applicationOpen: boolean;
   applicationPolicyUrl: string;
+  controls?: ApplicationControls;
 };
 
 export type Announcement = {

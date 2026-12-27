@@ -40,9 +40,27 @@ export async function POST(request: Request) {
       return Response.json({ error: "Başvuru ayarları henüz yapılmamış." }, { status: 503 });
     }
 
-    if (!settings.application_open) {
+    if (!settings.application_open && application.department !== "DELEGE") {
       outcome = "closed";
       return Response.json({ error: "Ekip başvuruları şu anda açık değil." }, { status: 409 });
+    }
+
+    const controlsRows = await sql`SELECT value FROM integrations WHERE key = 'application_controls' LIMIT 1`.catch(() => []);
+    const controls = (controlsRows[0]?.value ?? {}) as {
+      delegateOpen?: boolean;
+      closedDepartments?: string[];
+    };
+    if (application.department === "DELEGE" && controls.delegateOpen === false) {
+      outcome = "closed";
+      return Response.json({ error: "Delege başvuruları şu anda kapalı." }, { status: 409 });
+    }
+    if (
+      application.department !== "DELEGE" &&
+      Array.isArray(controls.closedDepartments) &&
+      controls.closedDepartments.includes(application.department)
+    ) {
+      outcome = "closed";
+      return Response.json({ error: "Bu departmanın başvuruları şu anda kapalı." }, { status: 409 });
     }
 
     if (!settings.application_policy_url) {

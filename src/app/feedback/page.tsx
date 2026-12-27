@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { usePublicSiteData } from "@/components/use-public-site";
 
 function StarRow({
   label,
@@ -34,6 +35,8 @@ function StarRow({
 }
 
 export default function FeedbackPage() {
+  const { site } = usePublicSiteData();
+  const feedbackOpen = site.settings.controls?.feedbackOpen !== false;
   const [tab, setTab] = useState<"rating" | "suggestion">("rating");
   const [ratingOrg, setRatingOrg] = useState(5);
   const [ratingSessions, setRatingSessions] = useState(5);
@@ -128,6 +131,12 @@ export default function FeedbackPage() {
             </p>
           </div>
 
+          {!feedbackOpen ? (
+            <div className="application-policy-note" style={{ maxWidth: "560px" }}>
+              Geri bildirim formu şu anda kapalı.
+            </div>
+          ) : (
+          <>
           <div style={{ display: "flex", gap: "8px", marginBottom: "24px", flexWrap: "wrap" }}>
             <button
               type="button"
@@ -264,6 +273,8 @@ export default function FeedbackPage() {
               {submitting ? "Gönderiliyor…" : "Gönder ↗"}
             </button>
           </form>
+          </>
+          )}
         </section>
       </main>
       <SiteFooter />

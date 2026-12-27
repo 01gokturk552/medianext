@@ -3,8 +3,11 @@ import { getSql } from "@/lib/db";
 import {
   applicationDepartmentIds,
   applicationDepartments,
+  defaultApplicationControls,
+  type ApplicationControls,
 } from "@/lib/content-types";
 import type { PublicSiteData, SiteSettings } from "@/lib/content-types";
+import { getIntegration } from "@/lib/integrations";
 
 const isHttpsUrl = (value: string) => {
   try {
@@ -176,14 +179,29 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
   const row = settingsRows[0];
   if (!row) throw new Error("Event settings are missing. Run database/schema.sql.");
 
-  const settings: SiteSettings = settingsInputSchema.parse({
-    eventDate: row.event_date,
-    venue: row.venue,
-    instagramUrl: row.instagram_url,
-    applicationDeadline: toIsoDate(row.application_deadline),
-    applicationOpen: row.application_open,
-    applicationPolicyUrl: row.application_policy_url,
-  });
+  const savedControls = await getIntegration<Partial<ApplicationControls>>(
+    "application_controls",
+  ).catch(() => null);
+  const controls: ApplicationControls = {
+    delegateOpen: savedControls?.delegateOpen ?? defaultApplicationControls.delegateOpen,
+    delegationOpen: savedControls?.delegationOpen ?? defaultApplicationControls.delegationOpen,
+    feedbackOpen: savedControls?.feedbackOpen ?? defaultApplicationControls.feedbackOpen,
+    closedDepartments: Array.isArray(savedControls?.closedDepartments)
+      ? savedControls.closedDepartments.filter((v): v is string => typeof v === "string")
+      : [],
+  };
+
+  const settings: SiteSettings = {
+    ...settingsInputSchema.parse({
+      eventDate: row.event_date,
+      venue: row.venue,
+      instagramUrl: row.instagram_url,
+      applicationDeadline: toIsoDate(row.application_deadline),
+      applicationOpen: row.application_open,
+      applicationPolicyUrl: row.application_policy_url,
+    }),
+    controls,
+  };
 
   return {
     settings,

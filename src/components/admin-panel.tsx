@@ -13,6 +13,7 @@ import {
   PrVideosModule,
 } from "@/components/panel-modules";
 import { CommunityAdminModule } from "@/components/community-admin-module";
+import { ApplicationControlsPanel } from "@/components/application-controls-panel";
 import {
   applicationDepartments,
   applicationDepartmentIds,
@@ -580,6 +581,7 @@ export default function AdminPanel({
           {loading && <p className="admin-loading">İçerikler yükleniyor…</p>}
 
           {!loading && activeSection === "settings" && canManageContent && (
+            <>
             <form className="admin-form settings-form" onSubmit={saveSettings}>
               <label>
                 Zirve tarihi
@@ -612,6 +614,8 @@ export default function AdminPanel({
                 {saving ? "Kaydediliyor…" : "Ayarları kaydet"} <span aria-hidden="true">↗</span>
               </button>
             </form>
+            <ApplicationControlsPanel />
+            </>
           )}
 
           {!loading && activeSection === "announcements" && canPostAnnouncements && (
