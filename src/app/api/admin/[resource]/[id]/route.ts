@@ -307,6 +307,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     "people",
     "sponsors",
     "members",
+    "applications",
     "pr-videos",
     "pr-inventory",
     "depot",
@@ -344,6 +345,9 @@ export async function DELETE(request: Request, context: RouteContext) {
       if (!rows.length) return jsonError("Kayıt bulunamadı.", 404);
     } else if (resource === "people") {
       const rows = await sql`DELETE FROM people WHERE id = ${id} RETURNING id`;
+      if (!rows.length) return jsonError("Kayıt bulunamadı.", 404);
+    } else if (resource === "applications") {
+      const rows = await sql`DELETE FROM applications WHERE id = ${id} RETURNING id`;
       if (!rows.length) return jsonError("Kayıt bulunamadı.", 404);
     } else if (resource === "pr-videos") {
       const rows = await sql`DELETE FROM pr_videos WHERE id = ${id} RETURNING id`;

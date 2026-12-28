@@ -14,6 +14,7 @@ import {
 } from "@/components/panel-modules";
 import { CommunityAdminModule } from "@/components/community-admin-module";
 import { ApplicationControlsPanel } from "@/components/application-controls-panel";
+import { ApplicationsAdminModule, type AdminApplicationRecord } from "@/components/applications-admin-module";
 import {
   applicationDepartments,
   applicationDepartmentIds,
@@ -38,7 +39,7 @@ type ApplicationRecord = {
   email: string;
   schoolOrWorkplace: string;
   department: ApplicationDepartmentId | null;
-  departmentAnswers: Record<string, string>;
+  departmentAnswers: Record<string, unknown>;
   interestArea: string;
   motivation: string;
   status: "pending" | "reviewing" | "accepted" | "rejected";
@@ -667,113 +668,21 @@ export default function AdminPanel({
           {!loading && activeSection === "community" && <CommunityAdminModule />}
 
           {!loading && activeSection === "applications" && (
-            <div className="admin-stack">
-              <div className="application-total-card">
-                <span>{isScoped && department ? `${department} BAŞVURULARI` : "TOPLAM EKİP BAŞVURUSU"}</span>
-                <strong>{applications.total}</strong>
-                <small>{isScoped ? "Yalnızca kendi departmanınızın başvuruları listelenir." : "Sayaç her yeni başvuruda otomatik artar."}</small>
-              </div>
-              <div className="admin-record-list">
-                <div className="application-list-heading">
-                  <h3>Başvurular ({filteredApplications.length})</h3>
-                  {!isScoped && (
-                    <label>
-                      Departmana göre filtrele
-                      <select
-                        value={applicationDepartmentFilter}
-                        onChange={(event) => {
-                          const value = event.target.value;
-                          setApplicationDepartmentFilter(
-                            value === "all"
-                              ? "all"
-                              : isApplicationDepartment(value)
-                                ? value
-                                : "all",
-                          );
-                        }}
-                      >
-                        <option value="all">Tüm departmanlar</option>
-                        {applicationDepartmentIds.map((departmentId) => (
-                          <option key={departmentId} value={departmentId}>
-                            {departmentId} · {applicationDepartments[departmentId].name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                </div>
-                {filteredApplications.length === 0 && (
-                  <p>
-                    {applications.items.length === 0
-                      ? "Henüz ekip başvurusu yok."
-                      : "Bu departmanda başvuru bulunmuyor."}
-                  </p>
-                )}
-                {filteredApplications.map((item) => {
-                  const departmentInfo = item.department
-                    ? applicationDepartments[item.department]
-                    : null;
-
-                  return (
-                  <article className="admin-record application-record" key={item.id}>
-                    <div className="application-record-main">
-                      <h4>{item.fullName}</h4>
-                      <p className="application-department-label">
-                        {departmentInfo
-                          ? `${item.department} · ${departmentInfo.name}`
-                          : `Önceki form · ${item.interestArea}`}
-                        {item.hasPhoto && <span className="photo-badge"> · REFERANS FOTOĞRAF VAR</span>}
-                      </p>
-                      <p><a href={`mailto:${item.email}`}>{item.email}</a> · {item.schoolOrWorkplace}</p>
-                      <p><strong>Motivasyon:</strong> {item.motivation}</p>
-                      {departmentInfo && (
-                        <dl className="application-department-answers">
-                          {departmentInfo.fields.map((field) => {
-                            const answer = item.departmentAnswers[field.key];
-                            if (!answer) return null;
-                            return (
-                              <div key={field.key}>
-                                <dt>{field.label}</dt>
-                                <dd>{answer}</dd>
-                              </div>
-                            );
-                          })}
-                        </dl>
-                      )}
-                      <small>{new Date(item.createdAt).toLocaleString("tr-TR")}</small>
-                    </div>
-                    <div className="application-record-side">
-                      <button
-                        type="button"
-                        className="admin-record-action-btn"
-                        onClick={() => void showApplicationQr(item)}
-                      >
-                        QR kod
-                      </button>
-                      <Link className="admin-record-action-btn" href={`/kapi/${item.id}`}>
-                        Doğrula ↗
-                      </Link>
-                      {canReviewApplications || canManageContent ? (
-                        <label className="application-status">
-                          Durum
-                          <select value={item.status} onChange={(event) => void updateApplicationStatus(item.id, event.target.value as ApplicationRecord["status"])}>
-                            <option value="pending">Yeni</option>
-                            <option value="reviewing">İnceleniyor</option>
-                            <option value="accepted">Kabul</option>
-                            <option value="rejected">Olumsuz</option>
-                          </select>
-                        </label>
-                      ) : (
-                        <span className="application-status-readonly">
-                          {item.status === "pending" ? "Yeni" : item.status === "reviewing" ? "İnceleniyor" : item.status === "accepted" ? "Kabul" : "Olumsuz"}
-                        </span>
-                      )}
-                    </div>
-                  </article>
-                  );
-                })}
-              </div>
-            </div>
+            <ApplicationsAdminModule
+              items={applications.items as AdminApplicationRecord[]}
+              total={applications.total}
+              isScoped={isScoped}
+              scopedDepartment={department}
+              canReviewApplications={canReviewApplications}
+              canManageContent={canManageContent}
+              onUpdateStatus={updateApplicationStatus}
+              onDeleteApplication={async (id) => {
+                await deleteRecord("applications", id);
+              }}
+              onShowQr={async (item) => {
+                await showApplicationQr(item as ApplicationRecord);
+              }}
+            />
           )}
 
           {!loading && (activeSection === "team" || activeSection === "speakers") && canManageContent && (
