@@ -36,9 +36,11 @@ export default function EkipPage() {
               <Link href="/basvuru">başvuru sayfamızı</Link> inceleyebilirsin.
             </p>
           </div>
-          <div className="page-controls">
-            <CarouselControls target="team-track-page" />
-          </div>
+          {site.team.length > 0 && (
+            <div className="page-controls">
+              <CarouselControls target="team-track-page" />
+            </div>
+          )}
           <PersonCarousel
             id="team-track-page"
             people={site.team}

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CountdownTimer } from "@/components/countdown-timer";
-import { DepartmentOrbit } from "@/components/department-orbit";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import {
   CarouselControls,
@@ -114,7 +113,6 @@ export default function PublicHome() {
   const [tickerPaused, setTickerPaused] = useState(false);
   const [setHeroRef, heroVisible] = useScrollReveal(0.02, "fade");
   const [setAboutRef, aboutVisible] = useScrollReveal(0.05, "slide-up");
-  const [setTeamsRef, teamsVisible] = useScrollReveal(0.05, "slide-up");
   const [setProgramRef, programVisible] = useScrollReveal(0.05, "slide-up");
   const [setSpeakersRef, speakersVisible] = useScrollReveal(0.05, "slide-up");
   const [setSponsorsRef, sponsorsVisible] = useScrollReveal(0.05, "slide-up");
@@ -197,7 +195,7 @@ export default function PublicHome() {
               <b>✳</b>
               <span>YENİ MEDYA</span>
               <b>✳</b>
-              <span>17–18 NİSAN 2027</span>
+              <span>{site.settings.eventDate.toLocaleUpperCase("tr-TR")}</span>
               <b>✳</b>
               <span>YENİ FİKİRLER</span>
               <b>✳</b>
@@ -205,7 +203,7 @@ export default function PublicHome() {
               <b>✳</b>
               <span>YENİ MEDYA</span>
               <b>✳</b>
-              <span>17–18 NİSAN 2027</span>
+              <span>{site.settings.eventDate.toLocaleUpperCase("tr-TR")}</span>
               <b>✳</b>
             </div>
           </div>
@@ -271,37 +269,13 @@ export default function PublicHome() {
         </section>
 
         <section
-          ref={setTeamsRef}
-          className={`teams-orbit-section section-wrap ${teamsVisible ? "is-visible" : ""} reveal`}
-          id="ekipler"
-          aria-labelledby="teams-orbit-title"
-        >
-          <div className="section-label">
-            <span>02 / EKİPLER</span>
-            <span>ZİRVEYİ HAZIRLAYAN YAPI</span>
-          </div>
-          <div className="section-split-head">
-            <h2 id="teams-orbit-title">
-              Altı ekip,
-              <br />
-              <span>tek zirve.</span>
-            </h2>
-            <p>
-              Dairesel seçici üzerinden departmanları keşfet, sorumluluk alanlarını
-              incele ve sana uygun ekibe doğrudan başvur.
-            </p>
-          </div>
-          <DepartmentOrbit />
-        </section>
-
-        <section
           ref={setProgramRef}
           className={`schedule-section section-wrap ${programVisible ? "is-visible" : ""} reveal`}
           id="program"
           aria-labelledby="schedule-title"
         >
           <div className="section-label">
-            <span>03 / PROGRAM</span>
+            <span>02 / PROGRAM</span>
             <span>İKİ GÜNLÜK AKIŞ</span>
           </div>
           <div className="section-split-head">
@@ -358,7 +332,7 @@ export default function PublicHome() {
           aria-labelledby="speakers-title"
         >
           <div className="section-label">
-            <span>04 / SAHNEDE</span>
+            <span>03 / SAHNEDE</span>
             <span>FİKİRLERİYLE İZ BIRAKANLAR</span>
           </div>
           <div className="carousel-heading">
@@ -384,7 +358,7 @@ export default function PublicHome() {
           aria-labelledby="sponsors-title"
         >
           <div className="section-label">
-            <span>05 / BİRLİKTE</span>
+            <span>04 / BİRLİKTE</span>
             <span>MARKALAR VE KURUMLAR</span>
           </div>
           <div className="sponsor-intro">

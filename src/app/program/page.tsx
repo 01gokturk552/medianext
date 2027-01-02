@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { usePublicSiteData } from "@/components/use-public-site";
 import { programDays } from "@/lib/program-data";
 
 export default function ProgramPage() {
+  const { site } = usePublicSiteData();
   const [viewMode, setViewMode] = useState<string>("all");
 
   const visibleDays =
@@ -27,7 +29,9 @@ export default function ProgramPage() {
           </div>
           <div className="page-heading">
             <div>
-              <p className="eyebrow">17–18 NİSAN 2027</p>
+              <p className="eyebrow">
+                {site.settings.eventDate.toLocaleUpperCase("tr-TR")}
+              </p>
               <h1 id="program-title">
                 Etkinlik <span>programı.</span>
               </h1>

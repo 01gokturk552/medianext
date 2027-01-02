@@ -150,7 +150,7 @@ export function SiteHeader() {
       setActiveSection("");
       return;
     }
-    const ids = ["hakkimizda", "ekipler", "program", "konusmacilar", "sponsorlar"];
+    const ids = ["hakkimizda", "program", "konusmacilar", "sponsorlar"];
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));

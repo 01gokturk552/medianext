@@ -180,10 +180,6 @@ export function BasvuruEkipPage() {
               <p className="application-private-note">
                 <Link href="/basvuru">← Başka bir başvuru türü seç</Link>
               </p>
-              <p className="application-private-note">
-                Toplam başvuru sayacı yalnızca yönetim panelinde
-                görüntülenir.
-              </p>
             </div>
             {ekipOpen ? (
               <DepartmentPicker closedDepartments={closedDepartments} />
