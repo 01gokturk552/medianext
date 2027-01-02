@@ -29,21 +29,21 @@ function HeroBriefingPanel({
   return (
     <aside className="hero-briefing" aria-label="MediaNext etkinlik özeti">
       <div className="briefing-topbar">
-        <span>MEDIA NEXT / 2027</span>
-        <span className="briefing-live"><span className="live-dot" /> CANLI</span>
+        <span>MEDIANEXT / AKADEMİK PROGRAM</span>
+        <span className="briefing-live"><span className="live-dot" /> GÜNCEL</span>
       </div>
       <div className="briefing-main">
-        <div className="briefing-index" aria-hidden="true">01</div>
-        <p className="briefing-kicker">ZİRVE BÜLTENİ</p>
-        <h2>Fikirler sahnede,<br />gelecek tartışmada.</h2>
+        <div className="briefing-index" aria-hidden="true">MN</div>
+        <p className="briefing-kicker">2027 GÜNDEM DOSYASI</p>
+        <h2>Medya araştırması,<br /> tartışması ve üretimi.</h2>
         <div className="briefing-meta">
           <div>
-            <span>TARİH</span>
+            <span>ETKİNLİK TARİHİ</span>
             <strong>17–18 NİSAN</strong>
           </div>
           <div>
-            <span>FORMAT</span>
-            <strong>ZİRVE · PANEL · ATÖLYE</strong>
+            <span>AKADEMİK FORMAT</span>
+            <strong>AÇILIŞ · PANEL · OTURUM · ATÖLYE</strong>
           </div>
         </div>
       </div>
@@ -116,22 +116,22 @@ export default function PublicHome() {
         >
           <div className="hero-topline">
             <span className="eyebrow">
-              <span className="live-dot" /> MEDYA · İLETİŞİM · YARATICILIK
+              <span className="live-dot" /> MEDYA · İLETİŞİM · AKADEMİ
             </span>
             <span className="hero-edition">
-              YENİ NESİL BULUŞMA
+              AKADEMİK BULUŞMA / 2027
             </span>
           </div>
           <div className="hero-main home-hero-main">
             <div className="hero-copy home-hero-copy">
-              <p className="hero-kicker">FİKİRLERİN BULUŞMA NOKTASI</p>
+              <p className="hero-kicker">DİSİPLİNLERARASI AKTÖRLERİ BİR ARAYA GETİRİR</p>
               <h1 id="hero-title">
-                Medyanın
-                <br /> sonraki <span>hali.</span>
+                Medya ve
+                <br /> iletişim <span>gündemi.</span>
               </h1>
               <p className="hero-description">
-                Değişen dünyayı birlikte okumak, yeni hikâyeler kurmak ve
-                geleceğin medyasını konuşmak için bir araya geliyoruz.
+                Akademik tartışma, sektör deneyimi ve yaratıcı üretimi tek bir
+                programda buluşturan iki gün süren zirve.
               </p>
               <div className="event-details">
                 <div className="event-detail">

@@ -29,11 +29,11 @@
   z-index: 2;
   overflow: hidden;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 4px;
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.045), transparent 38%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.025), transparent 38%),
     var(--surface);
-  box-shadow: 0 32px 70px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.34);
 }
 .hero-briefing::before {
   content: "";
@@ -76,14 +76,14 @@
   z-index: 1;
   padding: 42px 34px 28px;
   border-bottom: 1px solid var(--line);
-  background: radial-gradient(ellipse 70% 70% at 100% 100%, rgba(187,24,35,.25), transparent 65%);
+  background: radial-gradient(ellipse 70% 70% at 100% 100%, rgba(187,24,35,.16), transparent 68%);
 }
 .briefing-index {
   position: absolute;
   right: 24px;
   top: 24px;
-  color: rgba(255,255,255,.09);
-  font: 700 86px/.8 var(--display);
+  color: rgba(255,255,255,.08);
+  font: 700 58px/.8 var(--mono);
 }
 .briefing-kicker {
   margin: 0 0 18px;

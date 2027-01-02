@@ -1300,8 +1300,8 @@ body {
 
 .live-dot {
   background: var(--accent-bright);
-  box-shadow: 0 0 10px rgba(224, 36, 48, 0.75);
-  animation: live-pulse 2.4s ease-in-out infinite;
+  box-shadow: none;
+  animation: none;
 }
 
 /* Glass header with subtle crimson hairline on scroll */
@@ -1374,13 +1374,13 @@ body {
 /* Hero ambient spotlight + architectural grid */
 .hero {
   background:
-    radial-gradient(ellipse 65% 58% at 78% 42%, rgba(187, 24, 35, 0.24), transparent 62%),
-    radial-gradient(ellipse 52% 48% at 14% 26%, rgba(120, 13, 18, 0.22), transparent 65%);
+    linear-gradient(90deg, rgba(187, 24, 35, 0.05), transparent 38%),
+    radial-gradient(ellipse 55% 48% at 82% 48%, rgba(187, 24, 35, 0.12), transparent 70%);
 }
 .hero::before {
   background:
-    radial-gradient(ellipse at 70% 35%, rgba(187, 24, 35, 0.16) 0%, transparent 48%),
-    radial-gradient(ellipse at 25% 75%, rgba(56, 1, 1, 0.28) 0%, transparent 50%);
+    radial-gradient(ellipse at 72% 38%, rgba(187, 24, 35, 0.08) 0%, transparent 52%),
+    linear-gradient(135deg, rgba(255,255,255,.018), transparent 48%);
 }
 .hero::after {
   content: "";
@@ -1389,9 +1389,9 @@ body {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 75% 72% at 50% 42%, #000 10%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 72% at 50% 42%, #000 10%, transparent 80%);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 58%, transparent 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -1409,16 +1409,17 @@ body {
   align-items: center;
   gap: 8px;
   width: fit-content;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--line-accent);
-  background: rgba(187, 24, 35, 0.12);
+  padding: 6px 0;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-accent);
+  background: transparent;
   color: var(--accent-soft);
   letter-spacing: 0.12em;
 }
 .hero h1 span {
   color: var(--accent-bright);
-  text-shadow: 0 0 44px rgba(187, 24, 35, 0.35);
+  text-shadow: none;
 }
 .button-dark {
   color: var(--white);
