@@ -13,7 +13,7 @@ import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import type { PublicSiteData } from "@/lib/content-types";
 import { programDays } from "@/lib/program-data";
 
-function AnnouncementsPhone({
+function HeroBriefingPanel({
   announcements,
   activities,
   siteError,
@@ -27,82 +27,66 @@ function AnnouncementsPhone({
   const hasItems = announcements.length > 0 || activities.length > 0;
 
   return (
-    <aside className="phone-stage" aria-label="MediaNext duyuruları">
-      <div className="phone-glow" aria-hidden="true" />
-      <div className="iphone">
-        <div className="iphone-screen">
-          <div className="dynamic-island" aria-hidden="true" />
-          <div className="phone-status-bar">
-            <span>MEDIANEXT</span>
-            <span aria-hidden="true">● ▮ ▰</span>
+    <aside className="hero-briefing" aria-label="MediaNext etkinlik özeti">
+      <div className="briefing-topbar">
+        <span>MEDIA NEXT / 2027</span>
+        <span className="briefing-live"><span className="live-dot" /> CANLI</span>
+      </div>
+      <div className="briefing-main">
+        <div className="briefing-index" aria-hidden="true">01</div>
+        <p className="briefing-kicker">ZİRVE BÜLTENİ</p>
+        <h2>Fikirler sahnede,<br />gelecek tartışmada.</h2>
+        <div className="briefing-meta">
+          <div>
+            <span>TARİH</span>
+            <strong>17–18 NİSAN</strong>
           </div>
-          <div className="phone-announcements-header">
-            <span className="phone-announcements-title">Canlı Akış</span>
-            <span className="phone-announcements-count">
-              {String(announcements.length).padStart(2, "0")}
-            </span>
-          </div>
-          <div className="phone-announcements">
-            {siteError ? (
-              <p className="phone-announcement-empty" role="status">
-                {siteError}
-              </p>
-            ) : !hasItems ? (
-              <div className="phone-empty-panel">
-                <span className="phone-empty-badge">2027 EDİSYONU</span>
-                <h3>Duyurular çok yakında burada.</h3>
-                <p>
-                  Konuşmacı açıklamaları, oturum saatleri ve önemli hatırlatmalar
-                  yayımlandığında ilk burada görünür.
-                </p>
-                <div className="phone-quick-links">
-                  <Link href="/program">Etkinlik programı →</Link>
-                  <Link href="/ekipler">Departmanları keşfet →</Link>
-                  <Link href="/basvuru/takip">Başvuru durumu sorgula →</Link>
-                  <a href={instagramUrl} target="_blank" rel="noreferrer">
-                    @medianext.zirve ↗
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <>
-                {announcements.map((announcement) => (
-                  <article className="phone-announcement" key={announcement.id}>
-                    <time dateTime={announcement.createdAt}>
-                      {new Date(announcement.createdAt).toLocaleDateString(
-                        "tr-TR",
-                      )}
-                    </time>
-                    <h3>{announcement.title}</h3>
-                    {announcement.authorLabel && (
-                      <span className="phone-announcement-author">
-                        {announcement.authorLabel}
-                      </span>
-                    )}
-                    <p>{announcement.body}</p>
-                  </article>
-                ))}
-                {activities.map((activity) => (
-                  <article className="phone-announcement phone-activity" key={activity.id}>
-                    <time dateTime={activity.createdAt}>
-                      {new Date(activity.createdAt).toLocaleDateString("tr-TR")}
-                    </time>
-                    <span className="phone-activity-badge">{activity.action}</span>
-                    <p>{activity.description}</p>
-                    <small className="phone-activity-actor">
-                      {activity.actor}
-                      {activity.department ? ` · ${activity.department}` : ""}
-                    </small>
-                  </article>
-                ))}
-              </>
-            )}
+          <div>
+            <span>FORMAT</span>
+            <strong>ZİRVE · PANEL · ATÖLYE</strong>
           </div>
         </div>
       </div>
-      <p className="phone-caption">
-        <span className="live-dot" /> MEDIANEXT’TEN · CANLI DUYURULAR
-      </p>
+      <div className="briefing-feed">
+        {siteError ? (
+          <p className="briefing-empty" role="status">{siteError}</p>
+        ) : !hasItems ? (
+          <div className="briefing-empty">
+            <span>İLK DUYURU ÇOK YAKINDA</span>
+            <p>Program, konuşmacılar ve kayıt takvimini bu bölümden takip edebilirsiniz.</p>
+            <div className="briefing-links">
+              <Link href="/program">Programı incele ↗</Link>
+              <Link href="/basvuru/takip">Başvuru durumu ↗</Link>
+              <a href={instagramUrl} target="_blank" rel="noreferrer">Instagram ↗</a>
+            </div>
+          </div>
+        ) : (
+          <>
+            {announcements.slice(0, 2).map((announcement) => (
+              <article className="briefing-item" key={announcement.id}>
+                <time dateTime={announcement.createdAt}>
+                  {new Date(announcement.createdAt).toLocaleDateString("tr-TR")}
+                </time>
+                <div>
+                  <h3>{announcement.title}</h3>
+                  {announcement.authorLabel && <span>{announcement.authorLabel}</span>}
+                </div>
+              </article>
+            ))}
+            {activities.slice(0, 1).map((activity) => (
+              <article className="briefing-item" key={activity.id}>
+                <time dateTime={activity.createdAt}>
+                  {new Date(activity.createdAt).toLocaleDateString("tr-TR")}
+                </time>
+                <div>
+                  <h3>{activity.description}</h3>
+                  <span>{activity.actor}{activity.department ? ` · ${activity.department}` : ""}</span>
+                </div>
+              </article>
+            ))}
+          </>
+        )}
+      </div>
     </aside>
   );
 }
@@ -175,7 +159,7 @@ export default function PublicHome() {
               </div>
               <CountdownTimer />
             </div>
-            <AnnouncementsPhone
+            <HeroBriefingPanel
               announcements={site.announcements}
               activities={site.activities}
               siteError={siteError}
@@ -425,9 +409,6 @@ export default function PublicHome() {
               İletişime geç
             </Link>
           </div>
-          <span className="closing-asterisk" aria-hidden="true">
-            ✳
-          </span>
         </section>
       </main>
 
