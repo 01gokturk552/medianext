@@ -290,8 +290,8 @@ export function SiteHeader() {
             </div>
             <div className="nav-overlay-contact">
               <p className="eyebrow">İLETİŞİM</p>
-              <a href="mailto:info@medianextzirve.com.tr">
-                info@medianextzirve.com.tr
+              <a href="mailto:medianextzirve@gmail.com">
+                medianextzirve@gmail.com
               </a>
               <a
                 href="https://www.instagram.com/medianext.zirve/"
@@ -434,8 +434,8 @@ export function SiteFooter() {
           <h3>İLETİŞİM</h3>
           <ul>
             <li>
-              <a href="mailto:info@medianextzirve.com.tr">
-                info@medianextzirve.com.tr
+              <a href="mailto:medianextzirve@gmail.com">
+                medianextzirve@gmail.com
               </a>
             </li>
             <li>

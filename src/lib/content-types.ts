@@ -258,7 +258,7 @@ export const applicationDepartments: Record<ApplicationDepartmentId, Application
     name: "Bilgi Teknolojileri",
     description: "Dijital altyapı, yazılım ve teknik destek süreçlerine katkı ver.",
     taskNote:
-      "Tasarım Görevi: Instagram hesabımızdaki tasarım temasından ilham alarak birer tane 3’lü post ve Badge (yaka kartı) hazırlayın.\n• BADGE (Yaka kartı): 9×12 cm boyutlarında (veya bu oranda piksel) olmalı, MediaNext zirvesinin ruhunu yansıtmalı. İsim yazabilir veya boş isim kutucuğu bırakabilirsiniz.\n• 3’LÜ POST TASARIMI: “Ekip başvurularımız kapanmıştır!” temalı 3’lü post tasarımı hazırlanmalı (piksel boyutu güncellenecek).\n• Yazı fontları: League Gothic, Barlow SemiCondensed.\n• Teslim: Konu başlığına “İsim Soyisim - MediaNext’27 IT member Başvuru Tasarımı” yazarak tezcanhayrunnisanur@gmail.com adresine Canva linki (öncelikli tavsiyedir) veya PDF formatında gönderin. Aksi takdirde başvurunuz geçersiz sayılacaktır.",
+      "Tasarım Görevi: Instagram hesabımızdaki tasarım temasından ilham alarak birer tane 3’lü post ve Badge (yaka kartı) hazırlayın.\n• BADGE (Yaka kartı): 9×12 cm boyutlarında (veya bu oranda piksel) olmalı, MediaNext zirvesinin ruhunu yansıtmalı. İsim yazabilir veya boş isim kutucuğu bırakabilirsiniz.\n• 3’LÜ POST TASARIMI: “Ekip başvurularımız kapanmıştır!” temalı 3’lü post tasarımı hazırlanmalı (piksel boyutu güncellenecek).\n• Yazı fontları: League Gothic, Barlow SemiCondensed.\n• Teslim: Konu başlığına “İsim Soyisim - MediaNext’27 IT member Başvuru Tasarımı” yazarak medianextzirve@gmail.com adresine Canva linki (öncelikli tavsiyedir) veya PDF formatında gönderin. Aksi takdirde başvurunuz geçersiz sayılacaktır.",
     fields: [
       commonPhoneField,
       commonGradeField,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CountdownTimer } from "@/components/countdown-timer";
+import { ShowcaseHero } from "@/components/showcase-hero";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import {
   CarouselControls,
@@ -11,107 +11,11 @@ import {
 } from "@/components/people-carousel";
 import { usePublicSiteData } from "@/components/use-public-site";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
-import type { PublicSiteData } from "@/lib/content-types";
 import { programDays } from "@/lib/program-data";
 
-function AnnouncementsPhone({
-  announcements,
-  activities,
-  siteError,
-  instagramUrl,
-}: {
-  announcements: PublicSiteData["announcements"];
-  activities: PublicSiteData["activities"];
-  siteError: string;
-  instagramUrl: string;
-}) {
-  const hasItems = announcements.length > 0 || activities.length > 0;
-
-  return (
-    <aside className="phone-stage" aria-label="MediaNext duyuruları">
-      <div className="phone-glow" aria-hidden="true" />
-      <div className="iphone">
-        <div className="iphone-screen">
-          <div className="dynamic-island" aria-hidden="true" />
-          <div className="phone-status-bar">
-            <span>MEDIANEXT</span>
-            <span aria-hidden="true">● ▮ ▰</span>
-          </div>
-          <div className="phone-announcements-header">
-            <span className="phone-announcements-title">Canlı Akış</span>
-            <span className="phone-announcements-count">
-              {String(announcements.length).padStart(2, "0")}
-            </span>
-          </div>
-          <div className="phone-announcements">
-            {siteError ? (
-              <p className="phone-announcement-empty" role="status">
-                {siteError}
-              </p>
-            ) : !hasItems ? (
-              <div className="phone-empty-panel">
-                <span className="phone-empty-badge">2027 EDİSYONU</span>
-                <h3>Duyurular çok yakında burada.</h3>
-                <p>
-                  Konuşmacı açıklamaları, oturum saatleri ve önemli hatırlatmalar
-                  yayımlandığında ilk burada görünür.
-                </p>
-                <div className="phone-quick-links">
-                  <Link href="/program">Etkinlik programı →</Link>
-                  <Link href="/ekipler">Departmanları keşfet →</Link>
-                  <Link href="/basvuru/takip">Başvuru durumu sorgula →</Link>
-                  <a href={instagramUrl} target="_blank" rel="noreferrer">
-                    @medianext.zirve ↗
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <>
-                {announcements.map((announcement) => (
-                  <article className="phone-announcement" key={announcement.id}>
-                    <time dateTime={announcement.createdAt}>
-                      {new Date(announcement.createdAt).toLocaleDateString(
-                        "tr-TR",
-                      )}
-                    </time>
-                    <h3>{announcement.title}</h3>
-                    {announcement.authorLabel && (
-                      <span className="phone-announcement-author">
-                        {announcement.authorLabel}
-                      </span>
-                    )}
-                    <p>{announcement.body}</p>
-                  </article>
-                ))}
-                {activities.map((activity) => (
-                  <article className="phone-announcement phone-activity" key={activity.id}>
-                    <time dateTime={activity.createdAt}>
-                      {new Date(activity.createdAt).toLocaleDateString("tr-TR")}
-                    </time>
-                    <span className="phone-activity-badge">{activity.action}</span>
-                    <p>{activity.description}</p>
-                    <small className="phone-activity-actor">
-                      {activity.actor}
-                      {activity.department ? ` · ${activity.department}` : ""}
-                    </small>
-                  </article>
-                ))}
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-      <p className="phone-caption">
-        <span className="live-dot" /> MEDIANEXT’TEN · CANLI DUYURULAR
-      </p>
-    </aside>
-  );
-}
-
 export default function PublicHome() {
-  const { site, siteError } = usePublicSiteData();
+  const { site } = usePublicSiteData();
   const [tickerPaused, setTickerPaused] = useState(false);
-  const [setHeroRef, heroVisible] = useScrollReveal(0.02, "fade");
   const [setAboutRef, aboutVisible] = useScrollReveal(0.05, "slide-up");
   const [setProgramRef, programVisible] = useScrollReveal(0.05, "slide-up");
   const [setSpeakersRef, speakersVisible] = useScrollReveal(0.05, "slide-up");
@@ -125,66 +29,11 @@ export default function PublicHome() {
     <>
       <SiteHeader />
 
-      <main>
-        <section
-          ref={setHeroRef}
-          className={`hero home-hero ${heroVisible ? "is-visible" : ""} reveal-fade`}
-          id="anasayfa"
-          aria-labelledby="hero-title"
-        >
-          <div className="hero-topline">
-            <span className="eyebrow">
-              <span className="live-dot" /> MEDYA · İLETİŞİM · YARATICILIK
-            </span>
-            <span className="hero-edition">
-              YENİ NESİL BULUŞMA <span>№ 01</span>
-            </span>
-          </div>
-          <div className="hero-main home-hero-main">
-            <div className="hero-copy home-hero-copy">
-              <p className="hero-kicker">FİKİRLERİN BULUŞMA NOKTASI</p>
-              <h1 id="hero-title">
-                Medyanın
-                <br /> sonraki <span>hali.</span>
-              </h1>
-              <p className="hero-description">
-                Değişen dünyayı birlikte okumak, yeni hikâyeler kurmak ve
-                geleceğin medyasını konuşmak için bir araya geliyoruz.
-              </p>
-              <div className="event-details">
-                <div className="event-detail">
-                  <span>TARİH</span>
-                  <strong>{site.settings.eventDate}</strong>
-                </div>
-                <div className="event-detail">
-                  <span>LOKASYON</span>
-                  <strong>{site.settings.venue}</strong>
-                </div>
-              </div>
-              <div className="hero-actions">
-                <Link className="button button-dark" href="/basvuru">
-                  Başvuru yap <span aria-hidden="true">↘</span>
-                </Link>
-                <Link className="text-link" href="/program">
-                  Program <span aria-hidden="true">↗</span>
-                </Link>
-                <Link className="text-link" href="/basvuru/takip">
-                  Başvuru takip <span aria-hidden="true">↗</span>
-                </Link>
-                <a className="scroll-hint hero-scroll-inline" href="#hakkimizda">
-                  Keşfet ↓
-                </a>
-              </div>
-              <CountdownTimer />
-            </div>
-            <AnnouncementsPhone
-              announcements={site.announcements}
-              activities={site.activities}
-              siteError={siteError}
-              instagramUrl={site.settings.instagramUrl}
-            />
-          </div>
-        </section>
+      <main className="is-home-main">
+        <ShowcaseHero
+          eventDate={site.settings.eventDate}
+          venue={site.settings.venue}
+        />
 
         <div className="ticker-wrap" aria-label="MediaNext Zirvesi">
           <div className={tickerPaused ? "ticker is-paused" : "ticker"}>
