@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { CountdownTimer } from "@/components/countdown-timer";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import {
@@ -110,7 +109,6 @@ function AnnouncementsPhone({
 
 export default function PublicHome() {
   const { site, siteError } = usePublicSiteData();
-  const [tickerPaused, setTickerPaused] = useState(false);
   const [setHeroRef, heroVisible] = useScrollReveal(0.02, "fade");
   const [setAboutRef, aboutVisible] = useScrollReveal(0.05, "slide-up");
   const [setProgramRef, programVisible] = useScrollReveal(0.05, "slide-up");
@@ -137,7 +135,7 @@ export default function PublicHome() {
               <span className="live-dot" /> MEDYA · İLETİŞİM · YARATICILIK
             </span>
             <span className="hero-edition">
-              YENİ NESİL BULUŞMA <span>№ 01</span>
+              YENİ NESİL BULUŞMA
             </span>
           </div>
           <div className="hero-main home-hero-main">
@@ -185,37 +183,6 @@ export default function PublicHome() {
             />
           </div>
         </section>
-
-        <div className="ticker-wrap" aria-label="MediaNext Zirvesi">
-          <div className={tickerPaused ? "ticker is-paused" : "ticker"}>
-            <div className="ticker-track" aria-hidden="true">
-              <span>YENİ FİKİRLER</span>
-              <b>✳</b>
-              <span>YENİ SESLER</span>
-              <b>✳</b>
-              <span>YENİ MEDYA</span>
-              <b>✳</b>
-              <span>{site.settings.eventDate.toLocaleUpperCase("tr-TR")}</span>
-              <b>✳</b>
-              <span>YENİ FİKİRLER</span>
-              <b>✳</b>
-              <span>YENİ SESLER</span>
-              <b>✳</b>
-              <span>YENİ MEDYA</span>
-              <b>✳</b>
-              <span>{site.settings.eventDate.toLocaleUpperCase("tr-TR")}</span>
-              <b>✳</b>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="ticker-toggle"
-            aria-label={tickerPaused ? "Kayan şeridi başlat" : "Kayan şeridi duraklat"}
-            onClick={() => setTickerPaused((paused) => !paused)}
-          >
-            {tickerPaused ? "▶" : "❚❚"}
-          </button>
-        </div>
 
         <section
           ref={setAboutRef}
