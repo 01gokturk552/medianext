@@ -14,8 +14,8 @@ CREATE TABLE IF NOT EXISTS event_settings (
 INSERT INTO event_settings (id, event_date, venue, instagram_url)
 VALUES (
   1,
-  '17–18 Nisan 2027',
-  'Bağcılar Belediyesi Başkanlık Salonu (Yeni Hizmet Binası)',
+  'Yakında',
+  'Yakında',
   'https://www.instagram.com/medianext.zirve/'
 )
 ON CONFLICT (id) DO NOTHING;

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s | MediaNext Zirvesi",
   },
   description:
-    "Medya, iletişim ve yaratıcı endüstrilerin yeni nesil buluşması. 17–18 Nisan 2027 · Bağcılar, İstanbul.",
+    "Medya, iletişim ve yaratıcı endüstrilerin yeni nesil buluşması. Etkinlik tarihi ve lokasyonu çok yakında açıklanacak.",
   icons: { icon: "/medianext-logo.png" },
   openGraph: {
     type: "website",

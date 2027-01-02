@@ -397,8 +397,8 @@ export type PublicSiteData = {
 };
 
 export const defaultSiteSettings: SiteSettings = {
-  eventDate: "17–18 Nisan 2027",
-  venue: "Bağcılar Belediyesi Başkanlık Salonu (Yeni Hizmet Binası)",
+  eventDate: "Yakında",
+  venue: "Yakında",
   instagramUrl: "https://www.instagram.com/medianext.zirve/",
   applicationDeadline: "",
   applicationOpen: true,
