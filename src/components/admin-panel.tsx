@@ -96,10 +96,20 @@ type PanelSection =
 
 type PanelRole = "owner" | "admin" | "president" | "member";
 
+function toDatetimeLocalValue(value: string) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60_000)
+    .toISOString()
+    .slice(0, 16);
+}
+
 const allSections: { id: PanelSection; label: string }[] = [
-  { id: "settings", label: "Etkinlik ayarları" },
+  { id: "applications", label: "Başvuru yönetimi" },
+  { id: "settings", label: "Site & etkinlik ayarları" },
   { id: "announcements", label: "Duyurular" },
-  { id: "applications", label: "Ekip başvuruları" },
   { id: "community", label: "Topluluk & Mesajlar" },
   { id: "team", label: "Ekibimiz" },
   { id: "speakers", label: "Konuşmacılar" },
@@ -173,9 +183,9 @@ export default function AdminPanel({
   ];
   const sections = canManageContent
     ? [
-        ...allSections.filter((section) =>
-          ["settings", "announcements", "applications"].includes(section.id),
-        ),
+        allSections.find((section) => section.id === "applications")!,
+        allSections.find((section) => section.id === "settings")!,
+        allSections.find((section) => section.id === "announcements")!,
         ...moduleSections,
         ...allSections.filter((section) =>
           ["community", "team", "speakers", "sponsors", "members"].includes(section.id),
@@ -191,7 +201,7 @@ export default function AdminPanel({
       ];
   const [activeSection, setActiveSection] = useState<PanelSection>(
     canManageContent
-      ? "settings"
+      ? "applications"
       : moduleSections[0]?.id ??
           (canPostAnnouncements ? "announcements" : "applications"),
   );
@@ -248,7 +258,7 @@ export default function AdminPanel({
         setSpeakers(nextSpeakers);
         setSponsors(nextSponsors);
         setMembers(nextMembers);
-        setApplicationDeadline(settings.applicationDeadline || "");
+        setApplicationDeadline(toDatetimeLocalValue(nextSettings.applicationDeadline));
       } else {
         const [nextApplications, nextAnnouncements] = await Promise.all([
           requestJson<ApplicationData>("/api/admin/applications"),
@@ -296,7 +306,7 @@ export default function AdminPanel({
           setSpeakers(nextSpeakers);
           setSponsors(nextSponsors);
           setMembers(nextMembers);
-          setApplicationDeadline(settings.applicationDeadline || "");
+          setApplicationDeadline(toDatetimeLocalValue(nextSettings.applicationDeadline));
         } else {
           const [nextApplications, nextAnnouncements] = await Promise.all([
             requestJson<ApplicationData>("/api/admin/applications"),
@@ -542,8 +552,8 @@ export default function AdminPanel({
 
       <div className="admin-layout">
         <aside className="admin-sidebar">
-          <p className="eyebrow">MEDIANEXT / YÖNETİM</p>
-          <h1>Kontrol<br /><span>merkezi.</span></h1>
+          <p className="eyebrow">MEDIANEXT / YÖNETİM MERKEZİ</p>
+          <h1>Başvuru<br /><span>işlemleri.</span></h1>
           <nav aria-label="Yönetim bölümleri">
             {sections.map((section) => (
               <button
@@ -569,7 +579,11 @@ export default function AdminPanel({
         <section className="admin-content">
           <div className="admin-content-heading">
             <div>
-              <p className="eyebrow">İÇERİKLERİNİ YÖNET</p>
+              <p className="eyebrow">
+                {activeSection === "applications"
+                  ? "DEĞERLENDİRME / DURUM TAKİBİ"
+                  : "YÖNETİM ALANI"}
+              </p>
               <h2>{sections.find((section) => section.id === activeSection)?.label}</h2>
             </div>
             <button type="button" className="admin-refresh" onClick={() => void loadPanel()}>
@@ -668,21 +682,33 @@ export default function AdminPanel({
           {!loading && activeSection === "community" && <CommunityAdminModule />}
 
           {!loading && activeSection === "applications" && (
-            <ApplicationsAdminModule
-              items={applications.items as AdminApplicationRecord[]}
-              total={applications.total}
-              isScoped={isScoped}
-              scopedDepartment={department}
-              canReviewApplications={canReviewApplications}
-              canManageContent={canManageContent}
-              onUpdateStatus={updateApplicationStatus}
-              onDeleteApplication={async (id) => {
-                await deleteRecord("applications", id);
-              }}
-              onShowQr={async (item) => {
-                await showApplicationQr(item as ApplicationRecord);
-              }}
-            />
+            <div className="application-management">
+              <div className="application-management-intro">
+                <div>
+                  <span>AKTİF BAŞVURU PANELİ</span>
+                  <strong>{applications.total} kayıt incelenebilir</strong>
+                </div>
+                <p>
+                  Başvuruları arayın, departmana göre filtreleyin, durumu güncelleyin,
+                  seçili adaylara toplu işlem uygulayın ve kişilere ait QR doğrulamasına geçin.
+                </p>
+              </div>
+              <ApplicationsAdminModule
+                items={applications.items as AdminApplicationRecord[]}
+                total={applications.total}
+                isScoped={isScoped}
+                scopedDepartment={department}
+                canReviewApplications={canReviewApplications}
+                canManageContent={canManageContent}
+                onUpdateStatus={updateApplicationStatus}
+                onDeleteApplication={async (id) => {
+                  await deleteRecord("applications", id);
+                }}
+                onShowQr={async (item) => {
+                  await showApplicationQr(item as ApplicationRecord);
+                }}
+              />
+            </div>
           )}
 
           {!loading && (activeSection === "team" || activeSection === "speakers") && canManageContent && (
