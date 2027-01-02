@@ -42,34 +42,11 @@ export function CountdownTimer() {
   ];
 
   return (
-    <div
-      className="countdown-strip"
-      aria-label="Etkinliğe kalan süre"
-      style={{
-        display: "flex",
-        gap: "12px",
-        flexWrap: "wrap",
-        marginTop: "20px",
-      }}
-    >
+    <div className="countdown-strip" aria-label="Etkinliğe kalan süre">
       {units.map((unit) => (
-        <div
-          key={unit.label}
-          style={{
-            border: "1px solid currentColor",
-            padding: "10px 14px",
-            minWidth: "72px",
-            textAlign: "center",
-            borderRadius: "6px",
-            opacity: 0.9,
-          }}
-        >
-          <strong style={{ display: "block", fontSize: "1.4rem", lineHeight: 1.1 }}>
-            {unit.value}
-          </strong>
-          <span style={{ fontSize: "0.68rem", letterSpacing: "0.1em", opacity: 0.7 }}>
-            {unit.label}
-          </span>
+        <div className="countdown-unit" key={unit.label}>
+          <strong>{unit.value}</strong>
+          <span>{unit.label}</span>
         </div>
       ))}
     </div>
