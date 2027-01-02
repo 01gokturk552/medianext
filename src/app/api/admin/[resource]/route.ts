@@ -1,4 +1,5 @@
 import { metric, waitUntil } from "@vercel/functions";
+import { revalidatePath } from "next/cache";
 import {
   getPanelAccess,
   hasDepartmentAccess,
@@ -503,6 +504,11 @@ export async function PATCH(request: Request, context: RouteContext) {
     const sql = getSql();
     const rows = await sql`UPDATE event_settings SET event_date = ${settings.eventDate}, venue = ${settings.venue}, instagram_url = ${settings.instagramUrl}, application_deadline = ${deadline ? deadline.toISOString() : null}, application_open = ${settings.applicationOpen}, application_policy_url = ${settings.applicationPolicyUrl}, updated_at = now() WHERE id = 1 RETURNING id`;
     if (!rows.length) return jsonError("Etkinlik ayarları bulunamadı.", 404);
+    revalidatePath("/");
+    revalidatePath("/program");
+    revalidatePath("/iletisim");
+    revalidatePath("/sss");
+    revalidatePath("/basvuru");
     return Response.json({ message: "Ayarlar kaydedildi." });
   } catch (error) {
     outcome = "error";

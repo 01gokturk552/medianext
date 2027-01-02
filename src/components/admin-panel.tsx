@@ -600,15 +600,15 @@ export default function AdminPanel({
             <form className="admin-form settings-form" onSubmit={saveSettings}>
               <label>
                 Zirve tarihi
-                <input name="eventDate" required maxLength={100} defaultValue={settings.eventDate} />
+                <input name="eventDate" required maxLength={100} value={settings.eventDate} onChange={(event) => setSettings((current) => ({ ...current, eventDate: event.target.value }))} />
               </label>
               <label>
                 Mekân
-                <input name="venue" required maxLength={240} defaultValue={settings.venue} />
+                <input name="venue" required maxLength={240} value={settings.venue} onChange={(event) => setSettings((current) => ({ ...current, venue: event.target.value }))} />
               </label>
               <label>
                 Instagram profil bağlantısı
-                <input name="instagramUrl" type="url" required defaultValue={settings.instagramUrl} />
+                <input name="instagramUrl" type="url" required value={settings.instagramUrl} onChange={(event) => setSettings((current) => ({ ...current, instagramUrl: event.target.value }))} />
               </label>
               <label>
                 Son başvuru tarihi
@@ -616,10 +616,10 @@ export default function AdminPanel({
               </label>
               <label>
                 KVKK aydınlatma metni bağlantısı
-                <input name="applicationPolicyUrl" type="url" placeholder="https://..." defaultValue={settings.applicationPolicyUrl} />
+                <input name="applicationPolicyUrl" type="url" placeholder="https://..." value={settings.applicationPolicyUrl} onChange={(event) => setSettings((current) => ({ ...current, applicationPolicyUrl: event.target.value }))} />
               </label>
               <label className="admin-checkbox">
-                <input name="applicationOpen" type="checkbox" defaultChecked={settings.applicationOpen} />
+                <input name="applicationOpen" type="checkbox" checked={settings.applicationOpen} onChange={(event) => setSettings((current) => ({ ...current, applicationOpen: event.target.checked }))} />
                 Ekip başvuruları açık
               </label>
               <p className="admin-form-note">

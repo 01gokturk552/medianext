@@ -18,11 +18,13 @@ function HeroBriefingPanel({
   activities,
   siteError,
   instagramUrl,
+  eventDate,
 }: {
   announcements: PublicSiteData["announcements"];
   activities: PublicSiteData["activities"];
   siteError: string;
   instagramUrl: string;
+  eventDate: string;
 }) {
   const hasItems = announcements.length > 0 || activities.length > 0;
 
@@ -39,7 +41,7 @@ function HeroBriefingPanel({
         <div className="briefing-meta">
           <div>
             <span>ETKİNLİK TARİHİ</span>
-            <strong>17–18 NİSAN</strong>
+            <strong>{eventDate}</strong>
           </div>
           <div>
             <span>AKADEMİK FORMAT</span>
@@ -164,6 +166,7 @@ export default function PublicHome() {
               activities={site.activities}
               siteError={siteError}
               instagramUrl={site.settings.instagramUrl}
+              eventDate={site.settings.eventDate}
             />
           </div>
         </section>
@@ -394,7 +397,7 @@ export default function PublicHome() {
           aria-labelledby="closing-title"
         >
           <p className="eyebrow">
-            {site.settings.eventDate.toLocaleUpperCase("tr-TR")} · BAĞCILAR
+            {site.settings.eventDate.toLocaleUpperCase("tr-TR")} · {site.settings.venue.toLocaleUpperCase("tr-TR")}
           </p>
           <h2 id="closing-title">
             Gelecek burada

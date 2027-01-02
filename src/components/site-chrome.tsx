@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { usePublicSiteData } from "@/components/use-public-site";
 
 type NavItem = {
   href: string;
@@ -352,6 +353,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   const pathname = usePathname();
+  const { site } = usePublicSiteData();
 
   const handleBackToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -377,7 +379,7 @@ export function SiteFooter() {
           </span>
         </Link>
         <span className="footer-caption">
-          FİKİRLERİN BULUŞMA NOKTASI · 17–18 NİSAN 2027
+          FİKİRLERİN BULUŞMA NOKTASI · {site.settings.eventDate.toLocaleUpperCase("tr-TR")}
         </span>
         {pathname === "/" ? (
           <button
@@ -417,13 +419,11 @@ export function SiteFooter() {
         <div className="footer-col">
           <h3>ULAŞIM</h3>
           <p className="footer-address">
-            Bağcılar Belediyesi Başkanlık Salonu
-            <br />
-            (Yeni Hizmet Binası), Bağcılar / İstanbul
+            {site.settings.venue}
           </p>
           <a
             className="footer-inline-link"
-            href="https://www.google.com/maps/search/?api=1&query=Ba%C4%9Fc%C4%B1lar+Belediyesi+Yeni+Hizmet+Binas%C4%B1+%C4%B0stanbul"
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.settings.venue)}`}
             target="_blank"
             rel="noreferrer"
           >

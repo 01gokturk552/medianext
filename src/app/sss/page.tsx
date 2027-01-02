@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { usePublicSiteData } from "@/components/use-public-site";
 
 const faqs = [
   {
@@ -49,6 +50,7 @@ const faqs = [
 
 export default function SssPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { site } = usePublicSiteData();
 
   return (
     <>
@@ -78,6 +80,10 @@ export default function SssPage() {
           <div style={{ display: "grid", gap: "12px", maxWidth: "820px" }}>
             {faqs.map((item, index) => {
               const isOpen = openIndex === index;
+              const answer =
+                index === 1
+                  ? `${site.settings.eventDate} tarihlerinde ${site.settings.venue} bünyesinde gerçekleştirilecektir.`
+                  : item.a;
               return (
                 <div
                   key={item.q}
@@ -113,7 +119,7 @@ export default function SssPage() {
                       className="contact-card-note"
                       style={{ marginTop: "10px", display: "block" }}
                     >
-                      {item.a}
+                      {answer}
                     </span>
                   )}
                 </div>
