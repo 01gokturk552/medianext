@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 export type AnimationType = "fade" | "slide-up" | "slide-left" | "slide-right" | "scale";
 
 export function useScrollReveal(
-  threshold = 0.1,
+  threshold = 0.05,
   animationType: AnimationType = "slide-up",
 ): [(node: HTMLElement | null) => void, boolean, AnimationType] {
   const [node, setNode] = useState<HTMLElement | null>(null);
@@ -18,10 +18,10 @@ export function useScrollReveal(
           observer.unobserve(entry.target);
         }
       },
-      { threshold, rootMargin: "0px 0px -50px 0px" },
+      { threshold, rootMargin: "0px 0px -12px 0px" },
     );
     observer.observe(node);
-    return () => observer.unobserve(node);
+    return () => observer.disconnect();
   }, [node, threshold]);
 
   return [setNode, isVisible, animationType];

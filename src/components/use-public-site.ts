@@ -2,9 +2,18 @@
 
 import { useEffect, useState } from "react";
 import {
+  defaultSiteSettings,
   initialPublicSiteData,
   type PublicSiteData,
 } from "@/lib/content-types";
+
+function normalizeSettingValue(value: string | undefined, fallback: string) {
+  const trimmed = (value ?? "").trim();
+  if (!trimmed || /^yak[ıi]nda payla[şs][ıi]lacak\.?$/i.test(trimmed)) {
+    return fallback;
+  }
+  return trimmed;
+}
 
 export function usePublicSiteData() {
   const [site, setSite] = useState<PublicSiteData>(initialPublicSiteData);
@@ -28,7 +37,25 @@ export function usePublicSiteData() {
         return content as PublicSiteData;
       })
       .then((content) => {
-        setSite(content);
+        setSite({
+          ...content,
+          settings: {
+            ...defaultSiteSettings,
+            ...content.settings,
+            eventDate: normalizeSettingValue(
+              content.settings?.eventDate,
+              defaultSiteSettings.eventDate,
+            ),
+            venue: normalizeSettingValue(
+              content.settings?.venue,
+              defaultSiteSettings.venue,
+            ),
+            instagramUrl: normalizeSettingValue(
+              content.settings?.instagramUrl,
+              defaultSiteSettings.instagramUrl,
+            ),
+          },
+        });
         setSiteError("");
       })
       .catch((error: unknown) => {

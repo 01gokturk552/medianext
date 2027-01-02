@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { PublicSiteData } from "@/lib/content-types";
 
 export function scrollCarousel(id: string, direction: number) {
@@ -47,10 +48,27 @@ export function PersonCarousel({
 }) {
   if (people.length === 0) {
     return (
-      <p className="carousel-note">
-        {kind === "team" ? "Ekip üyeleri" : "Konuşmacılar"} yönetim
-        panelinden eklendikçe burada yer alacak.
-      </p>
+      <div className="empty-showcase-card">
+        <span className="empty-showcase-tag">
+          {kind === "team" ? "ORGANİZASYON" : "SAHNE KADROSU"}
+        </span>
+        <h3>
+          {kind === "team"
+            ? "Ekip kadromuz yakında burada."
+            : "Konuşmacı kadromuz yakında açıklanacak."}
+        </h3>
+        <p>
+          {kind === "team"
+            ? "Zirveyi hazırlayan tüm departmanları inceleyip sen de ekibe katılmak için başvurabilirsin."
+            : "Medya, iletişim ve yaratıcı endüstrilerden isimler duyurularla birlikte bu alanda paylaşılacak."}
+        </p>
+        <div className="empty-showcase-actions">
+          <Link className="underlined-link" href={kind === "team" ? "/ekipler" : "/duyurular"}>
+            {kind === "team" ? "Departmanları incele" : "Duyuruları takip et"}{" "}
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </div>
     );
   }
 

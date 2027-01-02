@@ -3,75 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
-
-const days = [
-  {
-    id: "gun-1",
-    label: "1. Gün · 17 Nisan 2027",
-    sessions: [
-      {
-        time: "09:00 – 09:45",
-        title: "Kayıt ve Karşılama",
-        detail: "Yaka kartı teslimi ve katılımcı giriş kontrolü.",
-      },
-      {
-        time: "10:00 – 10:45",
-        title: "Açılış Konuşması",
-        detail: "MediaNext Zirvesi açılışı ve günün akışı bilgilendirmesi.",
-      },
-      {
-        time: "11:00 – 12:30",
-        title: "1. Oturum",
-        detail: "Konuşmacı ve başlık detayları yakında açıklanacak.",
-      },
-      {
-        time: "12:30 – 13:45",
-        title: "Öğle Arası ve Networking",
-        detail: "Katılımcı ve ekipler arası tanışma alanı.",
-      },
-      {
-        time: "14:00 – 16:30",
-        title: "Öğleden Sonra Oturumları & Atölyeler",
-        detail: "Detaylı konuşmacı takvimi güncellenecek.",
-      },
-    ],
-  },
-  {
-    id: "gun-2",
-    label: "2. Gün · 18 Nisan 2027",
-    sessions: [
-      {
-        time: "09:30 – 10:00",
-        title: "2. Gün Giriş ve Hazırlık",
-        detail: "Salon yerleşimi ve günün özet akışı.",
-      },
-      {
-        time: "10:00 – 12:00",
-        title: "Sabah Oturumu ve Panel",
-        detail: "Konuşmacı kadrosu duyurularla paylaşılacak.",
-      },
-      {
-        time: "12:00 – 13:15",
-        title: "Öğle Arası",
-        detail: "Dinlenme ve stant alanı ziyaretleri.",
-      },
-      {
-        time: "13:30 – 15:30",
-        title: "Kapanış Oturumu",
-        detail: "Değerlendirme, teşekkür ve hatıra fotoğrafı.",
-      },
-      {
-        time: "15:30 – 16:15",
-        title: "Kapanış ve Katılım Belgeleri",
-        detail: "Sertifika bilgilendirmesi ve uğurlama.",
-      },
-    ],
-  },
-] as const;
+import { programDays } from "@/lib/program-data";
 
 export default function ProgramPage() {
-  const [activeDay, setActiveDay] = useState<string>(days[0].id);
-  const current = days.find((d) => d.id === activeDay) ?? days[0];
+  const [viewMode, setViewMode] = useState<string>("all");
+
+  const visibleDays =
+    viewMode === "all"
+      ? programDays
+      : programDays.filter((day) => day.id === viewMode);
 
   return (
     <>
@@ -93,31 +33,30 @@ export default function ProgramPage() {
               </h1>
             </div>
             <p className="page-heading-copy">
-              İki günlük zirve akışını aşağıdan takip edebilir, PDF olarak
-              kaydedebilir veya yazdırabilirsin.
+              İki günlük zirve akışını yan yana veya gün bazlı inceleyebilir,
+              PDF olarak kaydedebilir ya da yazdırabilirsin.
             </p>
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: "12px",
-              marginBottom: "28px",
-            }}
-          >
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-              {days.map((day) => (
+          <div className="program-toolbar">
+            <div className="program-tabs" role="tablist" aria-label="Program görünümü">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "all"}
+                className={viewMode === "all" ? "button button-dark" : "button button-subtle"}
+                onClick={() => setViewMode("all")}
+              >
+                2 Gün Yan Yana
+              </button>
+              {programDays.map((day) => (
                 <button
                   key={day.id}
                   type="button"
-                  className={
-                    activeDay === day.id ? "button button-dark" : "button"
-                  }
-                  onClick={() => setActiveDay(day.id)}
-                  style={{ padding: "10px 16px" }}
+                  role="tab"
+                  aria-selected={viewMode === day.id}
+                  className={viewMode === day.id ? "button button-dark" : "button button-subtle"}
+                  onClick={() => setViewMode(day.id)}
                 >
                   {day.label}
                 </button>
@@ -125,19 +64,44 @@ export default function ProgramPage() {
             </div>
             <button
               type="button"
-              className="button"
+              className="button button-subtle"
               onClick={() => window.print()}
             >
               PDF olarak kaydet / yazdır ↗
             </button>
           </div>
 
-          <div className="contact-grid">
-            {current.sessions.map((session) => (
-              <article className="contact-card" key={session.time}>
-                <span className="contact-card-label">{session.time}</span>
-                <strong>{session.title}</strong>
-                <span className="contact-card-note">{session.detail}</span>
+          <div className={visibleDays.length === 2 ? "schedule-grid" : "schedule-grid is-single"}>
+            {visibleDays.map((day, idx) => (
+              <article
+                className={
+                  visibleDays.length === 2 && idx === 1
+                    ? "schedule-card is-offset"
+                    : "schedule-card"
+                }
+                key={day.id}
+              >
+                <header className="schedule-card-head">
+                  <div>
+                    <span className="schedule-day-tag">{day.dayNumber}</span>
+                    <h3>{day.dateLabel}</h3>
+                  </div>
+                  <small>{day.subtitle}</small>
+                </header>
+                <ul className="schedule-rows">
+                  {day.sessions.map((session) => (
+                    <li
+                      className={`schedule-row is-${session.kind}`}
+                      key={`${day.id}-${session.time}`}
+                    >
+                      <time>{session.time}</time>
+                      <div>
+                        <strong>{session.title}</strong>
+                        <p>{session.detail}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </article>
             ))}
           </div>

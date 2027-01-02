@@ -301,7 +301,7 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--accent);
     bottom: 0;
     z-index: 60;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: center;
     height: 62px;
     padding: 4px 6px env(safe-area-inset-bottom, 0px);
@@ -364,4 +364,53 @@ a.contact-card:hover { transform: translateY(-2px); border-color: var(--accent);
   flex-wrap: wrap;
   gap: 8px;
   margin: 0 0 28px;
+}
+
+/* Upgraded empty state inside Hero Phone Preview */
+.phone-empty-panel {
+  padding: 20px 10px 8px;
+  display: grid;
+  gap: 12px;
+}
+.phone-empty-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #161712;
+  color: #f5f3ee;
+  font: 600 8px/1 var(--mono);
+  letter-spacing: 0.1em;
+}
+.phone-empty-panel h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: #161712;
+}
+.phone-empty-panel p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.65;
+  color: #5c5852;
+}
+.phone-quick-links {
+  margin-top: 8px;
+  display: grid;
+  border-top: 1px solid #e4e0da;
+}
+.phone-quick-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 2px;
+  border-bottom: 1px solid #e4e0da;
+  color: #161712;
+  font-size: 11px;
+  font-weight: 700;
+  transition: opacity 0.2s ease;
+}
+.phone-quick-links a:hover {
+  opacity: 0.65;
 }
